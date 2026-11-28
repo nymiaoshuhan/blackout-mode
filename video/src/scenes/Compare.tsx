@@ -6,7 +6,7 @@ export const Compare: React.FC = () => (
   <SceneFade>
     {CLIPS.compare
       ? <OffthreadVideo src={staticFile("clips/compare.mp4")} muted style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-      : <Placeholder file="compare.mp4" what="The same message, first with 'Untrained 2B', then with 'Fine-tuned 2B'. Same model size, same laptop: only the training differs. About 18 s." />}
-    <Caption at={0.5}>Same 2B model, same message: before and after fine-tuning</Caption>
+      : <Placeholder file="compare.mp4" what="'All three · same message' with the fire chip: by hand (112 never reached), untrained 2B (misses the SOS), fine-tuned 2B (all correct). Wi-Fi off. About 18 s." />}
+    <Caption at={0.5}>Same message: by hand · untrained 2B · fine-tuned 2B</Caption>
   </SceneFade>
 );

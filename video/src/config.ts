@@ -15,7 +15,7 @@ export const SCENES = {
 
 // Put your screen recordings in public/clips/ and switch these to true.
 //   demo.mp4    : Wi-Fi off, one unseen message, the actions firing, the live session panel (40 s)
-//   compare.mp4 : the same message to "Untrained 2B" and then "Fine-tuned 2B" (18 s)
+//   compare.mp4 : "All three · same message" with the fire chip: by hand, untrained 2B, fine-tuned 2B (18 s)
 export const CLIPS = { demo: false, compare: false };
 
 export const REPO_URL = "github.com/your-team/blackout-mode";

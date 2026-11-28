@@ -32,7 +32,7 @@ export const Build: React.FC = () => (
         <div style={{ fontSize: 30, color: COLORS.amber, marginTop: 18, lineHeight: 1.4 }}>{ROLLBACK}</div>
       </Appear>
       <Appear at={7.4}>
-        <div style={{ fontSize: 26, color: COLORS.muted }}>All training data is synthetic. No real emergency messages yet.</div>
+        <div style={{ fontSize: 26, color: COLORS.muted }}>Training data is synthetic. Stress test on 30 real disaster SMS, never trained on: 2 of 2 life-threatening caught, 5 false alarms on 28 (preliminary).</div>
       </Appear>
     </AbsoluteFill>
   </SceneFade>
