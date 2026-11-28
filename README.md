@@ -166,7 +166,11 @@ npm run render   # renders out/blackout-mode.mp4
 
 ## Security
 
-Aikido scanned the repository on Saturday evening. What we changed, and what we judged not applicable:
+Aikido scanned the repository on Saturday evening. First scan, before any fixes:
+
+![Aikido first scan: 9 grouped issues, 1 high, 5 medium, 3 low](docs/security/aikido-before.png)
+
+What we changed, and what we judged not applicable:
 
 | Finding | Verdict | What we did |
 |---|---|---|
