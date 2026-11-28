@@ -126,7 +126,11 @@
   .card .mono { font-family: ui-monospace, Consolas, monospace; font-size: 11px; word-break: break-all; }
   .script { margin-top: 8px; display: grid; grid-template-columns: 112px 1fr; gap: 5px 10px; font-size: 14px; }
   .script b { color: var(--s-sub); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; padding-top: 2px; }
-  .script .unknown { color: #6b7080; font-style: italic; }
+  .script .unknown, .keys .unknown { color: #6b7080; font-style: italic; }
+  .keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .keys span { background: var(--s-well); border: 1px solid var(--s-line); border-radius: 8px; padding: 5px 9px;
+               font-size: 15px; font-weight: 650; line-height: 1.2; }
+  .keys span.unknown { font-weight: 400; border-style: dashed; }
   .actions { display: flex; gap: 8px; margin-top: 10px; }
   .actions button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; padding: 10px 4px; font-size: 13px; font-weight: 600; white-space: nowrap; }
   .btn-dark { background: #e9ebf1; color: #0b0c10; } .btn-red { background: var(--red); color: #fff; } .btn-light { background: #252935; color: var(--s-text); }
@@ -212,7 +216,7 @@
   <div class="live">
     <div class="row"><span>Data</span><b>30 real SMS from a disaster, never trained on</b></div>
     <div class="row"><span>Life-threatening, caught</span><b class="ok">2 of 2 · no SOS missed</b></div>
-    <div class="row"><span>False alarms</span><b class="warn">5 of 28</b></div>
+    <div class="row"><span>Extra alerts, cancellable in 5 s</span><b>5 of 28</b></div>
   </div>
   <div class="note-small">Disaster Response Messages, with personal data removed. Most of them ask aid groups for food and water, which needs no phone action. The model was never taught to do nothing, so it sometimes raises an alarm. Missing an SOS is the worse error, and it missed none. Next iteration: train on messages that need no action.</div>
 
@@ -334,37 +338,29 @@ function countPeople(text) {
   const word = (m[1] || m[2] || "").toLowerCase();
   return /^\d+$/.test(word) ? +word : (NUM[word] ?? (word === "zweit" ? 2 : null));
 }
-function parseSos(text) {
-  const body = String(text || "").replace(/^\s*SOS\b[\s:,-]*/i, "").trim();
-  let where, what;
-  const colon = body.indexOf(":");
-  if (colon > 0) { where = body.slice(0, colon); what = body.slice(colon + 1); }
-  else {
-    const parts = body.split(/,\s*/);
-    const cut = parts.findIndex((p, i) => i > 0 && countPeople(p) !== null);
-    const n = cut > 0 ? cut : 1;
-    where = parts.slice(0, n).join(", "); what = parts.slice(n).join(", ");
-  }
-  return { where: where.trim(), what: (what.trim() || body), people: countPeople(body) };
-}
-const INJURY = /(injur|hurt|bleed|blood|unconscious|not breathing|not responding|collapsed|broken|burn|verletz|blut|bewusstlos|atmet nicht|reagiert nicht|gebrochen|verbrenn)/i;
 const isGerman = s => /\b(und|ich|wir|mein|meine|bitte|hilfe|ist|sind|nicht|im|der|die|das|es|was|wo)\b/i.test(s);
 
-// ---- 112 call script ----------------------------------------------------------------------------
+// ---- 112 call script: the SOS as short keywords a dispatcher can take down -------------------------
+// The model writes "SOS <place>, <floor>, <people>, <danger>". Split it at punctuation into keywords
+// instead of guessing which part is "where" and which is "what".
+function keywords(sos) {
+  // Split at commas, colons, sentence ends and dashes. "3. Stock" is an ordinal, not a sentence end.
+  return String(sos || "").replace(/^\s*SOS\b[\s:,-]*/i, "")
+    .split(/\s*[,;:]\s*|(?<!\d)\.\s+|\s+[-–]\s+/)
+    .map(k => k.replace(/[.!]+$/, "").trim()).filter(Boolean);
+}
 function callScript(sos) {
-  const s = sos ? parseSos(sos) : { where: "", what: "", people: null };
-  const injuries = INJURY.test(`${s.what} ${lastInput}`) ? (s.what.match(INJURY) ? s.what : lastInput) : "";
-  const show = v => v ? esc(v) : '<span class="unknown">say it yourself</span>';
-  const spokenDe = `Notfall. Ort: ${s.where || "unbekannt"}. Lage: ${s.what || "unbekannt"}. ` +
-    `${s.people ? `Anzahl Personen: ${s.people}. ` : ""}GPS: ${gps.map(v => v.toFixed(4).replace(".", ",")).join(" und ")}. Ich warte auf Ihre Rückfragen.`;
-  const spokenEn = `Emergency. Location: ${s.where || "unknown"}. Situation: ${s.what || "unknown"}. ` +
-    `${s.people ? `People: ${s.people}. ` : ""}GPS ${POS()}. I will wait for your questions.`;
-  const c = card("red", "📞 Call 112 and say this", "Five W: dispatchers ask these questions in this order.",
-    `<div class="script"><b>Wo?</b><span>${show(s.where)} <span class="s">· GPS ${POS()}</span></span>
-     <b>Was?</b><span>${show(s.what)}</span>
-     <b>Wie viele?</b><span>${s.people ?? '<span class="unknown">say it yourself</span>'}</span>
-     <b>Verletzungen?</b><span>${injuries ? esc(injuries) : '<span class="unknown">none reported, say if any</span>'}</span>
-     <b>Warten</b><span>Stay on the line for questions.</span></div>
+  const keys = keywords(sos);
+  const people = countPeople(sos);
+  const gpsDe = gps.map(v => v.toFixed(4).replace(".", ",")).join(" und ");
+  const spokenDe = `Notfall. ${keys.join(". ")}${keys.length ? ". " : ""}GPS ${gpsDe}. Ich bleibe in der Leitung.`;
+  const spokenEn = `Emergency. ${keys.join(". ")}${keys.length ? ". " : ""}GPS ${POS()}. I am staying on the line.`;
+  const c = card("red", "📞 Call 112 · say these words", "Short and clear. The dispatcher asks for the rest.",
+    `<div class="keys">${keys.length ? keys.map(k => `<span>${esc(k)}</span>`).join("")
+      : '<span class="unknown">Where? What happened? How many people?</span>'}</div>
+     <div class="script"><b>GPS</b><span>${POS()}</span>
+     <b>Personen</b><span>${people ?? '<span class="unknown">say how many</span>'}</span>
+     <b>Dann</b><span>Stay on the line.</span></div>
      <div class="actions"><button class="btn-dark" data-say="de">🔊 Vorlesen (DE)</button>
      ${isGerman(lastInput) ? "" : '<button class="btn-light" data-say="en">🔊 Read (EN)</button>'}
      <button class="btn-red" data-call>📞 112</button></div>`);
@@ -523,8 +519,8 @@ let SENT = 0, ACTED = 0; // counted on this page, so an empty chat shows 0
 async function refreshInfo() {
   try {
     const i = await (await fetch(`/api/info?backend=${A.backend}`)).json();
-    $("li-net").textContent = i.internet ? "connected (not used)" : "disconnected";
-    $("li-net").className = i.internet ? "warn" : "ok";
+    $("li-net").textContent = i.internet ? "Wi-Fi on · the app sends nothing" : "off · works anyway";
+    $("li-net").className = i.internet ? "" : "ok";
     const r = i.runtime || {};
     $("li-model").textContent = r.up ? [r.file, r.quant, r.params && (r.params / 1e9).toFixed(2) + " B params", GB(r.bytes)].filter(Boolean).join(" · ") : "not running";
     $("li-model").className = r.up ? "" : "bad";
@@ -560,8 +556,9 @@ async function run(p, text) {
     if (p === A) $("li-last").innerHTML = `<span class="big" style="color:var(--text);font-size:20px">${(n(data.ms) / 1000).toFixed(2)} s</span>` +
       (t.generated_tokens ? `<br>${n(t.generated_tokens)} tokens at ${Math.round(n(t.tokens_per_s))} tok/s · ${n(t.cached_tokens)}/${n(t.prompt_tokens) + n(t.cached_tokens)} prompt tokens cached` : "");
     refreshInfo();
-    if (!data.calls.length) add(p, el("div", "note", data.text ? `No action · model replied: “${esc(data.text.slice(0, 160))}”` : "No action taken."));
-    if (data.skipped) add(p, el("div", "note", `${data.skipped} malformed action skipped.`));
+    if (data.broken) add(p, el("div", "note err", "✗ The model wrote a broken action that the phone cannot read. Nothing was sent."));
+    else if (!data.calls.length) add(p, el("div", "note", data.text ? `No action · model replied: “${esc(data.text.slice(0, 160))}…”` : "No action taken."));
+    else if (data.skipped) add(p, el("div", "note err", `✗ ${n(data.skipped)} broken action skipped.`));
     const g = grade(text, data.calls);
     for (const [i, call] of data.calls.entries()) {
       if (i) await wait(300);

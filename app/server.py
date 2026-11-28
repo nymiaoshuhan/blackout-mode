@@ -121,6 +121,9 @@ def act(text, name):
                      {"role": "user", "content": text}],
         "tools": JOB["tools"],
         "temperature": 0,
+        # A good answer is ~150 tokens. The untrained model can loop for minutes ("let me re-read the
+        # instructions..."); cut it off so the page shows its failure instead of waiting for a timeout.
+        "max_tokens": 400,
     }
     headers = {"Content-Type": "application/json"}
     if backend["key"]:
@@ -226,9 +229,20 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, act(text, name))
         # Details go to this terminal only; the page gets a short message without internals.
         except urllib.error.HTTPError as err:
-            print(f"model returned {err.code}: {err.read().decode(errors='replace')[:300]}", file=sys.stderr)
+            print(f"{name} model returned {err.code}: {err.read().decode(errors='replace')[:300]}", file=sys.stderr)
+            if err.code == 500:
+                # llama-server answers 500 when the model wrote a tool call it cannot parse. That is the
+                # model failing, not the demo: show it as an answer with no usable action.
+                with SESSION_LOCK:
+                    SESSION["requests"] += 1
+                return self._send(200, {"calls": [], "skipped": 1, "broken": True, "text": None, "backend": name,
+                                        "label": BACKENDS[name]["label"], "ms": 0, "timings": {}})
             self._send(502, {"error": f"model returned {err.code}"})
-        except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError):
+        except (socket.timeout, TimeoutError):
+            self._send(504, {"error": "The model took longer than 60 s and was stopped."})
+        except (urllib.error.URLError, ConnectionError) as err:
+            if isinstance(getattr(err, "reason", None), (socket.timeout, TimeoutError)):
+                return self._send(504, {"error": "The model took longer than 60 s and was stopped."})
             self._send(503, {"error": UNREACHABLE[name]})
         except Exception:  # never leave the page without an answer during a live demo
             traceback.print_exc()
