@@ -18,7 +18,7 @@ export const SCENES = {
 //   compare.mp4 : "All three · same message" with the fire chip: by hand, untrained 2B, fine-tuned 2B (18 s)
 export const CLIPS = { demo: false, compare: false };
 
-export const REPO_URL = "github.com/your-team/blackout-mode";
+export const REPO_URL = "github.com/nymiaoshuhan/blackout-mode";
 
 // Accuracy on the 182 held-out messages, same LLM judge (charts/scores.csv).
 export const SCORES: { name: string; note: string; score: number; kind: "ours" | "cloud" | "small" | "base" }[] = [
