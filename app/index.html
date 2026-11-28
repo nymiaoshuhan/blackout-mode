@@ -446,11 +446,12 @@ const GUIDE_EN = { flood: "Flood", fire: "Fire", earthquake: "Earthquake", storm
 
 // ---- Tool calls -> phone actions -------------------------------------------------------------
 const render = {
-  send_sms: (a, p) => is112(a.to) ? [callScript(a.message), sosCountdown(a.message || "", p)]
+  // The 112 phrase card is not rendered here: run() adds it once, after every other action.
+  send_sms: (a, p) => is112(a.to) ? sosCountdown(a.message || "", p)
     : card("blue", `💬 SMS to ${esc(a.to)}`, "Queued · sends as soon as one bar of signal appears", `<div class="msg">${esc(a.message)}</div>`),
   share_location: a => is112(a.to) ? card("red", "📍 Location added to the SOS", `GPS ${POS()} · ±8 m`)
     : card("blue", `📍 Location for ${esc(a.to)}`, `GPS ${POS()} · ±8 m · queued by SMS`),
-  call: a => is112(a.to) ? callScript(null) : card("green", `📞 Calling ${esc(a.to)}…`, "Uses any network that still answers, including other carriers"),
+  call: a => is112(a.to) ? card("red", "📞 Call 112", "Your German phrases are at the bottom") : card("green", `📞 Calling ${esc(a.to)}…`, "Uses any network that still answers, including other carriers"),
   flashlight_sos: (a, p) => { p.q(".torch").classList.toggle("on", !!a.on);
     return card("amber", a.on ? "🔦 SOS light on" : "🔦 SOS light off", a.on ? "Flashlight blinks ··· ––– ··· until you stop it" : "Strobe stopped"); },
   low_power_mode: (a, p) => { p.q(".battery").classList.toggle("saver", !!a.on);
@@ -630,6 +631,9 @@ async function run(p, text) {
     }
     const v = verdict(g, data.calls, data.ms / 1000);
     if (v) { await wait(300); add(p, v); }
+    // The phone does everything it can first; the person's own job, the 112 call, comes last on screen.
+    const sosCall = data.calls.find(SOS);
+    if (sosCall) { await wait(300); add(p, callScript(sosCall.name === "send_sms" ? sosCall.arguments?.message : null)); }
     const probs = problemsOf(g), secs = `${(n(data.ms) / 1000).toFixed(1)} s`;
     board(p, g.known || probs.length ? !probs.length : null,
       probs.length ? `✗ ${probs[0]}` : `✓ ${g.known ? "all correct" : `${data.calls.length} actions`} · ${secs}`);
