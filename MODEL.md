@@ -136,6 +136,22 @@ on `LD_LIBRARY_PATH`, or llama.cpp silently falls back to the CPU (`local/serve.
 Then ask it something: `python local/ask.py "water rising, 2 of us on the roof at Lindenstr 4"`.
 The first request after start-up is slower: send one warm-up message before a demo.
 
+### Next: iteration 3, teaching the model to do nothing
+
+On 30 real disaster messages the model caught every real SOS but sent **5 false SOS**: it never takes no
+action, because none of its training rows needs no action and the system prompt says "act by calling tools
+only". Iteration 3 is prepared and waits only for a training run (the platform's launcher failed twice on
+Saturday evening):
+
+- **A new rule in the system prompt** (rule 6): if the message needs none of the actions (a question about
+  the news, a plea to an aid organisation, a question about the assistant), call no tool and reply with one
+  short sentence saying no action was taken.
+- **The teacher still does the job with the new rule:** 0.926 on the 182 test rows, against 0.891 without it.
+- **+400 generated rows aimed at it:** 190 of the 1,441 training rows now need no action, answered with one
+  line such as "I can't contact aid organisations from this offline assistant, so no action was taken."
+- **Gate before it replaces iteration 1:** judge ≥ 0.88 on the 182 rows, 0 missed SOS and clearly fewer than
+  5 false SOS on the real messages, and the demo messages correct on 3 of 3 runs.
+
 ## Audits by Gemini 4 Hydrogen
 
 `audit/gemini_audit.py` uses Gemini 4 Hydrogen as an independent auditor:
