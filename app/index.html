@@ -45,6 +45,17 @@
   .fact b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
   .fact strong { color: var(--text); }
   .takeaway { margin-top: 10px; font-size: 13.5px; font-weight: 600; }
+  /* Scoreboard: only in the three-phone view, so the left side tells the same story as the phones */
+  .board { display: none; margin-bottom: 6px; }
+  body.compare .board { display: block; }
+  .board .lane { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 14px; margin-bottom: 8px;
+                 border-radius: 12px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--line); }
+  .board .lane span { font-size: 15px; font-weight: 650; white-space: nowrap; }
+  .board .lane b { font-size: 15px; text-align: right; color: var(--muted); }
+  .board .lane.ok { border-left-color: var(--green); } .board .lane.ok b { color: #4cc38a; }
+  .board .lane.bad { border-left-color: var(--red); } .board .lane.bad b { color: #ff8a8d; }
+  details.more { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 10px; }
+  details.more summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   .stat { margin-top: 22px; padding: 14px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); min-height: 76px; }
   .stat b { display: block; font-size: 30px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .stat span { color: var(--muted); font-size: 13px; }
@@ -160,15 +171,13 @@
   <h1>Blackout Mode</h1>
   <p class="lead">An emergency assistant built on a phone-sized 1.2 GB model that needs no internet, shown here running on this laptop. One message in, the right actions out. It never writes advice: guide cards are official BBK and Red Cross text.</p>
 
-  <div class="label">Why it matters · real events</div>
-  <div class="facts">
-    <div class="fact"><b>Berlin · January 2026</b>Arson on a cable bridge: <strong>50,000 households without power for up to 5 days</strong>. The mobile network went down with the power. Fire brigade and THW staffed emergency call points in the street.</div>
-    <div class="fact"><b>Berlin · September 2025</b>About <strong>50,000 customers, 60 hours</strong>: the longest outage in Berlin since the war, until January.</div>
-    <div class="fact"><b>Ahr valley · July 2021</b><strong>About 130 Telekom cell sites down.</strong> The 112 control centre was overloaded despite full staffing, and people dialled 112 in vain.</div>
-    <div class="fact"><b>Germany · today</b>There is <strong>no legal minimum for backup power</strong> at cell sites. Batteries usually last about 30 minutes.</div>
+  <div class="board" id="board">
+    <div class="label">Same message · three phones</div>
+    <div class="lane" data-lane="m"><span>Without the app</span><b>–</b></div>
+    <div class="lane" data-lane="b"><span>Untrained 2B</span><b>–</b></div>
+    <div class="lane" data-lane="a"><span>Fine-tuned 2B · ours</span><b>–</b></div>
   </div>
-  <div class="takeaway">The network dies in minutes. The phone lasts for hours. Blackout Mode works in those hours.</div>
-  <div class="note-small">Sources: berlin.de, THW, Berlin Senate (written question 19/23917), Berlin expert commission report (2026), Telekom, Die Rheinpfalz, German Bundestag research service. Full list in SOURCES.md.</div>
+
 
   <div class="label">Model</div>
   <div class="models" id="models">
@@ -176,18 +185,6 @@
     <button data-b="base"><span><span class="dot" style="background:#6b7080"></span>Untrained 2B · on device</span><small>before training</small></button>
     <button data-b="compare"><span><span class="dot" style="background:var(--blue)"></span>All three · same message</span><small>by hand · untrained · fine-tuned</small></button>
   </div>
-
-  <div class="label">Try (none of these are in the training or test data)</div>
-  <div class="chips" id="chips">
-    <button>strom weg seit 5 std, oma (84) im 3. stock, sauerstoffgerät läuft nur noch auf akku, handy 9%</button>
-    <button>es brennt im keller, rauch kommt hoch, wir sind 4 leute im 2. stock, Kirchweg 3</button>
-    <button>Mein Nachbar liegt im Flur und reagiert nicht mehr, Gartenstraße 5</button>
-    <button>can u tell my sister Mia that we made it to the sports hall</button>
-    <button>what do i do if theres a gas smell in the stairwell</button>
-    <button>remind me every 30 min to check in, if i dont answer ping my dad</button>
-    <button>help pls water in the house we r upstairs me n my 2 kids, Mühlenweg 9, battery 12 %</button>
-  </div>
-  <div class="note-small">Or type your own.</div>
 
   <div class="label">Live session · this laptop</div>
   <div class="live" id="live">
@@ -199,6 +196,29 @@
     <div class="row"><span>This session</span><b id="li-session">–</b></div>
     <div class="row"><span>Sent to the internet</span><b class="ok">0 bytes</b></div>
   </div>
+
+  <div class="label">Try (none of these are in the training or test data)</div>
+  <div class="chips" id="chips">
+    <button>strom weg seit 5 std, oma (84) im 3. stock, sauerstoffgerät läuft nur noch auf akku, handy 9%</button>
+    <button>es brennt im keller, rauch kommt hoch, wir sind 4 leute im 2. stock, Kirchweg 3</button>
+    <button>Mein Nachbar liegt im Flur und reagiert nicht mehr, Gartenstraße 5</button>
+    <button>can u tell my sister Mia that we made it to the sports hall</button>
+    <button>what do i do if theres a gas smell in the stairwell</button>
+    <button>remind me every 30 min to check in, if i dont answer ping my dad</button>
+  </div>
+  <div class="note-small">Or type your own.</div>
+
+
+  <details class="more"><summary>Background, data and results</summary>
+  <div class="label">Why it matters · real events</div>
+  <div class="facts">
+    <div class="fact"><b>Berlin · January 2026</b>Arson on a cable bridge: <strong>50,000 households without power for up to 5 days</strong>. The mobile network went down with the power. Fire brigade and THW staffed emergency call points in the street.</div>
+    <div class="fact"><b>Berlin · September 2025</b>About <strong>50,000 customers, 60 hours</strong>: the longest outage in Berlin since the war, until January.</div>
+    <div class="fact"><b>Ahr valley · July 2021</b><strong>About 130 Telekom cell sites down.</strong> The 112 control centre was overloaded despite full staffing, and people dialled 112 in vain.</div>
+    <div class="fact"><b>Germany · today</b>There is <strong>no legal minimum for backup power</strong> at cell sites. Batteries usually last about 30 minutes.</div>
+  </div>
+  <div class="takeaway">The network dies in minutes. The phone lasts for hours. Blackout Mode works in those hours.</div>
+  <div class="note-small">Sources: berlin.de, THW, Berlin Senate (written question 19/23917), Berlin expert commission report (2026), Telekom, Die Rheinpfalz, German Bundestag research service. Full list in SOURCES.md.</div>
 
   <div class="label">How it's built</div>
   <div class="live">
@@ -231,6 +251,7 @@
     <tr class="base"><td>Qwen3-0.6B untrained</td><td><i style="width:27%"></i></td><td>0.270</td></tr>
   </table>
   <div class="note-small">Fine-tuning: 0.38 → 0.90. Level with the teacher (the gap is within one run's noise).</div>
+  </details>
 </div>
 
 <div class="devices">
@@ -474,9 +495,18 @@ function grade(text, calls) {
   const missing = e ? e.need.filter(([, f]) => !calls.some(f)).map(([label]) => label) : [];
   return { marks, missing, known: !!e };
 }
-function verdict(g, calls, seconds) {
+function problemsOf(g) {
   const bad = g.marks.filter(m => m && m[0] !== "ok").map(m => m[1].replace(/^[✗!]\s*/, ""));
-  const problems = [...g.missing.map(m => `missed: ${m}`), ...bad];
+  return [...g.missing.map(m => `missed: ${m}`), ...bad];
+}
+// Scoreboard row on the left for this phone's lane (three-phone view).
+function board(p, ok, text) {
+  const row = document.querySelector(`#board [data-lane="${p === A ? "a" : p === B ? "b" : "m"}"]`);
+  row.className = `lane${ok === true ? " ok" : ok === false ? " bad" : ""}`;
+  row.querySelector("b").textContent = text;
+}
+function verdict(g, calls, seconds) {
+  const problems = problemsOf(g);
   if (!g.known && !problems.length) return null;
   if (!problems.length) return el("div", "verdict ok", `✓ All correct · ${calls.length} action${calls.length === 1 ? "" : "s"} in ${seconds.toFixed(1)} s`);
   return el("div", "verdict bad", `✗ ${problems.length} problem${problems.length === 1 ? "" : "s"}<ul>${problems.map(p => `<li>${esc(p)}</li>`).join("")}</ul>`);
@@ -501,6 +531,7 @@ async function manual(p, text) {
   add(p, el("div", "bubble", esc(text)));
   const calm = EXPECT[text]?.calm;
   const steps = calm ? MANUAL_CALM : MANUAL_URGENT;
+  board(p, null, "by hand…");
   let pct = +(/(\d{1,3})\s*%/.exec(text)?.[1] ?? 64);
   for (const [when, color, title, sub] of steps) {
     await wait(850);
@@ -511,6 +542,7 @@ async function manual(p, text) {
   add(p, calm ? el("div", "verdict ok", "Fine without the app, just slower.")
     : el("div", "verdict bad", `✗ ${steps.at(-1)[0]} min and still:<ul><li>112 not reached</li><li>no location shared</li><li>battery down to ${pct} %</li></ul>` +
       "<small>Illustration of a network outage, not a measurement.</small>"));
+  board(p, !!calm, calm ? "fine, just slower" : `✗ ${steps.at(-1)[0]} min, 112 not reached`);
 }
 
 // ---- Live session panel: proof that the model runs on this laptop ------------------------------
@@ -544,6 +576,7 @@ async function submit() {
 async function run(p, text) {
   setBattery(p, text);
   add(p, el("div", "bubble", esc(text)));
+  board(p, null, "thinking…");
   const pending = add(p, el("div", "note", MODES[p.backend][2]));
   try {
     const res = await fetch("/api/act", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, backend: p.backend }) });
@@ -568,9 +601,13 @@ async function run(p, text) {
     }
     const v = verdict(g, data.calls, data.ms / 1000);
     if (v) { await wait(300); add(p, v); }
+    const probs = problemsOf(g), secs = `${(n(data.ms) / 1000).toFixed(1)} s`;
+    board(p, g.known || probs.length ? !probs.length : null,
+      probs.length ? `✗ ${probs[0]}` : `✓ ${g.known ? "all correct" : `${data.calls.length} actions`} · ${secs}`);
   } catch (err) {
     pending.remove();
     add(p, el("div", "note err", `⚠ ${esc(err.message)}`));
+    board(p, false, "error");
     if (p === A) $("li-last").innerHTML = `<span style="color:var(--red)">failed</span>`;
   }
 }
