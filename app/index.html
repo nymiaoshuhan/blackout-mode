@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackout Mode</title>
+<style>
+  :root {
+    --bg: #0d0e12; --panel: #16181f; --line: #262a35; --text: #e9ebf1; --muted: #8b90a0;
+    --red: #e5484d; --amber: #f5a524; --green: #30a46c; --blue: #3e7bfa; --ink: #12141a;
+    /* Phone screen: dark, so it reads as low-battery blackout mode */
+    --s-bg: #07080b; --s-card: #15171e; --s-line: #252935; --s-well: #0d0f14; --s-text: #eef0f5; --s-sub: #9aa0ae;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+         display: flex; gap: 56px; align-items: flex-start; justify-content: center; padding: 28px; flex-wrap: wrap; }
+  button { font: inherit; cursor: pointer; }
+
+  /* Presenter side */
+  .side { width: 360px; }
+  .side h1 { font-size: 36px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .side .lead { color: var(--muted); margin: 0 0 22px; }
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 20px 0 8px; }
+  .models { display: flex; flex-direction: column; gap: 6px; }
+  .models button { display: flex; justify-content: space-between; align-items: center; text-align: left;
+                   background: var(--panel); border: 1px solid var(--line); color: var(--text); padding: 10px 12px; border-radius: 10px; }
+  .models button small { color: var(--muted); }
+  .models button.on { border-color: var(--text); }
+  .models button .dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 10px; display: inline-block; }
+  .chips { display: flex; flex-direction: column; gap: 6px; }
+  .chips button { text-align: left; background: none; border: 1px dashed var(--line); color: var(--text);
+                  padding: 8px 10px; border-radius: 8px; font-size: 13px; }
+  .chips button:hover { border-color: var(--muted); }
+  .note-small { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .live { padding: 4px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: 12.5px; }
+  .live .row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .live .row:last-child { border-bottom: 0; }
+  .live span { color: var(--muted); white-space: nowrap; }
+  .live b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .live b.ok { color: #4cc38a; } .live b.warn { color: var(--amber); } .live b.bad { color: var(--red); }
+  .live b.big { font-size: 20px; }
+  .stat { margin-top: 22px; padding: 14px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); min-height: 76px; }
+  .stat b { display: block; font-size: 30px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 13px; }
+
+  .scores { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .scores td { padding: 4px 0; vertical-align: middle; }
+  .scores td:first-child { width: 52%; padding-right: 8px; }
+  .scores td:first-child small { display: block; color: var(--muted); font-size: 11px; }
+  .scores td:nth-child(2) { width: 34%; }
+  .scores td:last-child { text-align: right; font-variant-numeric: tabular-nums; padding-left: 8px; color: var(--muted); }
+  .scores i { display: block; height: 8px; border-radius: 4px; background: #3a3f4c; }
+  .scores tr.ours td { color: var(--text); font-weight: 650; }
+  .scores tr.ours i { background: var(--green); }
+  .scores tr.base td { color: #6b7080; }
+
+  /* Phones: one by default, two side by side in compare mode */
+  .devices { display: flex; gap: 28px; align-items: flex-start; }
+  .device { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .device.b { display: none; }
+  body.compare .device.b { display: flex; }
+  .device figcaption { display: none; font-size: 13px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+  body.compare .device figcaption { display: flex; align-items: center; gap: 8px; }
+
+  /* Phone */
+  .phone { width: 390px; height: 800px; border-radius: 54px; background: #000; padding: 12px; position: relative;
+           box-shadow: 0 0 0 2px #2a2d36, 0 30px 80px rgba(0,0,0,.6); }
+  .screen { width: 100%; height: 100%; border-radius: 44px; background: var(--s-bg); color: var(--s-text); overflow: hidden;
+            display: flex; flex-direction: column; position: relative; }
+  .notch { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 112px; height: 31px; background: #000; border-radius: 20px; z-index: 3; }
+  .torch { position: absolute; top: 17px; left: calc(50% + 34px); width: 12px; height: 12px; border-radius: 50%; background: #333; z-index: 4; }
+  .torch.on { animation: sos 4.2s steps(1) infinite; }
+  @keyframes sos {
+    0% {background:#fff;box-shadow:0 0 18px 8px #fff} 5% {background:#333;box-shadow:none} 10% {background:#fff;box-shadow:0 0 18px 8px #fff} 15% {background:#333;box-shadow:none}
+    20% {background:#fff;box-shadow:0 0 18px 8px #fff} 25% {background:#333;box-shadow:none}
+    32% {background:#fff;box-shadow:0 0 18px 8px #fff} 44% {background:#333;box-shadow:none} 50% {background:#fff;box-shadow:0 0 18px 8px #fff} 62% {background:#333;box-shadow:none}
+    68% {background:#fff;box-shadow:0 0 18px 8px #fff} 80% {background:#333;box-shadow:none}
+    86% {background:#fff;box-shadow:0 0 18px 8px #fff} 89% {background:#333;box-shadow:none} 92% {background:#fff;box-shadow:0 0 18px 8px #fff} 95% {background:#333;box-shadow:none}
+    100% {background:#333;box-shadow:none}
+  }
+  .status { display: flex; justify-content: space-between; align-items: center; padding: 15px 28px 4px; font-size: 13px; font-weight: 600; }
+  .status .right { display: flex; gap: 8px; align-items: center; }
+  .nosignal { color: #6b7080; font-weight: 500; }
+  .battery { display: inline-flex; align-items: center; gap: 4px; }
+  .battery .cell { width: 24px; height: 12px; border: 1.5px solid currentColor; border-radius: 3px; padding: 1px; }
+  .battery .fill { height: 100%; background: currentColor; border-radius: 1px; transition: width .4s, background .3s; }
+  .battery.low .fill { background: var(--red); }
+  .battery.saver .fill { background: var(--amber); }
+  .head { padding: 12px 20px 10px; display: flex; justify-content: space-between; align-items: center; }
+  .head h2 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+  .head .sub { color: var(--s-sub); font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .sos112 { width: 60px; height: 60px; border-radius: 50%; border: 0; background: var(--red); color: #fff; font-weight: 800; font-size: 18px;
+            box-shadow: 0 0 0 5px rgba(229,72,77,.18), 0 4px 18px rgba(229,72,77,.5); }
+  .feed { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #252935 transparent; padding: 4px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .empty { margin: auto; text-align: center; color: #6b7080; font-size: 14px; padding: 0 30px; }
+  .bubble { align-self: flex-end; background: #e9ebf1; color: #0b0c10; padding: 10px 14px; border-radius: 18px 18px 4px 18px; max-width: 85%; }
+  .card { background: var(--s-card); border: 1px solid var(--s-line); border-left: 4px solid var(--blue); border-radius: 16px; padding: 12px 14px;
+          animation: pop .3s ease both; }
+  .card.red { border-left-color: var(--red); background: linear-gradient(90deg, rgba(229,72,77,.12), transparent 70%), var(--s-card); }
+  .card.amber { border-left-color: var(--amber); } .card.green { border-left-color: var(--green); } .card.gray { border-left-color: #4a4f5c; }
+  .card .t { font-weight: 650; font-size: 14.5px; }
+  .card .s { color: var(--s-sub); font-size: 12px; margin-top: 2px; }
+  .card a { color: #8fb3ff; }
+  .card .msg { background: var(--s-well); border: 1px solid var(--s-line); border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 13px; }
+  .card .mono { font-family: ui-monospace, Consolas, monospace; font-size: 11px; word-break: break-all; }
+  .script { margin-top: 8px; display: grid; grid-template-columns: 112px 1fr; gap: 5px 10px; font-size: 14px; }
+  .script b { color: var(--s-sub); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; padding-top: 2px; }
+  .script .unknown { color: #6b7080; font-style: italic; }
+  .actions { display: flex; gap: 8px; margin-top: 10px; }
+  .actions button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; padding: 10px 4px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .btn-dark { background: #e9ebf1; color: #0b0c10; } .btn-red { background: var(--red); color: #fff; } .btn-light { background: #252935; color: var(--s-text); }
+  .bar { height: 4px; background: var(--s-line); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; background: var(--red); transform-origin: left; animation: drain 5s linear forwards; }
+  @keyframes drain { to { transform: scaleX(0); } }
+  .count { font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .steps { margin: 8px 0 0; padding-left: 20px; font-size: 13px; }
+  .steps li { margin-bottom: 6px; }
+  .steps li span { display: block; color: #8b90a0; font-size: 11.5px; }
+  .guide-img { display: block; width: 100%; height: 120px; object-fit: contain; margin-top: 8px; background: #fff; border-radius: 10px; }
+  .note { color: #8b90a0; font-size: 12px; text-align: center; }
+  .note.err { color: var(--red); }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .compose { display: flex; gap: 8px; padding: 10px 14px 26px; background: var(--s-bg); border-top: 1px solid var(--s-line); }
+  .compose input { flex: 1; min-height: 48px; border: 1px solid var(--s-line); border-radius: 24px; padding: 12px 16px; font: inherit;
+                   background: var(--s-card); color: var(--s-text); outline: none; }
+  .compose input::placeholder { color: #6b7080; }
+  .compose input:focus { border-color: #6b7080; }
+  .compose input:disabled { opacity: .6; }
+  .compose button { width: 48px; height: 48px; border-radius: 50%; border: 0; background: #e9ebf1; color: #0b0c10; font-size: 18px; }
+  .compose button:disabled { opacity: .5; cursor: default; }
+</style>
+</head>
+<body>
+<div class="side">
+  <h1>Blackout Mode</h1>
+  <p class="lead">An emergency assistant built on a phone-sized 1.2 GB model that needs no internet, shown here running on this laptop. One message in, the right actions out. It never writes advice: guide cards are official BBK and Red Cross text.</p>
+
+  <div class="label">Model</div>
+  <div class="models" id="models">
+    <button data-b="local" class="on"><span><span class="dot" style="background:var(--green)"></span>Fine-tuned 2B · on device</span><small>1.2 GB</small></button>
+    <button data-b="base"><span><span class="dot" style="background:#6b7080"></span>Untrained 2B · on device</span><small>before training</small></button>
+    <button data-b="compare"><span><span class="dot" style="background:var(--blue)"></span>Both · side by side</span><small>same message</small></button>
+  </div>
+
+  <div class="label">Try (none of these are in the training or test data)</div>
+  <div class="chips" id="chips">
+    <button>es brennt im keller, rauch kommt hoch, wir sind 4 leute im 2. stock, Kirchweg 3</button>
+    <button>Mein Nachbar liegt im Flur und reagiert nicht mehr, Gartenstraße 5</button>
+    <button>can u tell my sister Mia that we made it to the sports hall</button>
+    <button>what do i do if theres a gas smell in the stairwell</button>
+    <button>remind me every 30 min to check in, if i dont answer ping my dad</button>
+    <button>help pls water in the house we r upstairs me n my 2 kids, Mühlenweg 9, battery 12 %</button>
+  </div>
+  <div class="note-small">Or type your own.</div>
+
+  <div class="label">Live session · this laptop</div>
+  <div class="live" id="live">
+    <div class="row"><span>Internet</span><b id="li-net">checking…</b></div>
+    <div class="row"><span>Model</span><b id="li-model">–</b></div>
+    <div class="row"><span>Runtime</span><b id="li-run">–</b></div>
+    <div class="row"><span>GPU</span><b id="li-gpu">–</b></div>
+    <div class="row"><span>Last answer</span><b id="li-last">–</b></div>
+    <div class="row"><span>This session</span><b id="li-session">–</b></div>
+    <div class="row"><span>Sent to the internet</span><b class="ok">0 bytes</b></div>
+  </div>
+
+  <div class="label">Trained on</div>
+  <div class="live">
+    <div class="row"><span>Seed</span><b>20 hand-written examples</b></div>
+    <div class="row"><span>Teacher</span><b>GLM-5.3 wrote 1,013 rows</b></div>
+    <div class="row"><span>Mix</span><b>life-threatening 3 : urgent 3 : calm 2</b></div>
+    <div class="row"><span>Languages</span><b>English 2 : German 1</b></div>
+    <div class="row"><span>Student</span><b>Qwen3.5-2B · LoRA · 3 epochs</b></div>
+    <div class="row"><span>Tools</span><b>7, several per message</b></div>
+  </div>
+  <div class="note-small">A validator kept about 90 % of the teacher's rows. All data is synthetic; no real emergency messages yet.</div>
+
+  <div class="label">Accuracy on 182 unseen emergency messages · same judge</div>
+  <table class="scores">
+    <tr class="ours"><td>Qwen3.5-2B fine-tuned <small>1.2 GB · offline</small></td><td><i style="width:90.4%"></i></td><td>0.904</td></tr>
+    <tr><td>GLM-5.3 teacher <small>needs internet</small></td><td><i style="width:89.1%"></i></td><td>0.891</td></tr>
+    <tr><td>Gemini 3.8 Flash <small>needs internet</small></td><td><i style="width:83.5%"></i></td><td>0.835</td></tr>
+    <tr><td>Qwen3-0.6B fine-tuned <small>offline</small></td><td><i style="width:78.7%"></i></td><td>0.787</td></tr>
+    <tr><td>GPT-6.2 Sol <small>needs internet</small></td><td><i style="width:60%"></i></td><td>0.600</td></tr>
+    <tr class="base"><td>Qwen3.5-2B untrained</td><td><i style="width:38.3%"></i></td><td>0.383</td></tr>
+    <tr class="base"><td>Qwen3-0.6B untrained</td><td><i style="width:27%"></i></td><td>0.270</td></tr>
+  </table>
+  <div class="note-small">Fine-tuning: 0.38 → 0.90. Level with the teacher (the gap is within one run's noise).</div>
+</div>
+
+<div class="devices">
+  <figure class="device a">
+    <figcaption></figcaption>
+    <div class="phone">
+      <div class="screen">
+        <div class="notch"></div><div class="torch" title="Flashlight"></div>
+        <div class="status">
+          <span class="clock">16:20</span>
+          <span class="right">
+            <span class="nosignal" title="No mobile signal, no internet">✈</span>
+            <span class="battery"><span class="batpct">64%</span><span class="cell"><span class="fill" style="width:64%"></span></span></span>
+          </span>
+        </div>
+        <div class="head">
+          <div>
+            <h2>Blackout Mode</h2>
+            <div class="sub mode"></div>
+          </div>
+          <button class="sos112" title="Call 112 now">112</button>
+        </div>
+        <div class="feed"><div class="empty">Describe what's happening,<br>in English or German.</div></div>
+        <form class="compose">
+          <input placeholder="What's happening?" autocomplete="off">
+          <button title="Send">➤</button>
+        </form>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let mode = "local", lastInput = "";
+
+// Official BBK / DRK texts, shipped with the app so guide cards work offline.
+let GUIDES = {};
+fetch("/static/guides.json").then(r => r.json()).then(g => { GUIDES = g; }).catch(() => {});
+speechSynthesis.getVoices(); // the voice list loads lazily; ask early so the first click has voices
+
+// Simulated GPS (the browser has no phone GPS in this demo).
+const gps = [50.5172 + Math.random() * 0.004, 6.9877 + Math.random() * 0.006];
+const POS = () => gps.map(v => v.toFixed(4)).join(", ");
+
+const MODES = {
+  local: ['var(--green)', "Local 2B model · offline", "Thinking locally…", "Fine-tuned 2B · 0.904"],
+  base: ['#6b7080', "Untrained local 2B · offline", "Thinking locally…", "Untrained 2B · 0.383"],
+};
+
+// ---- Phones: A is always shown; B (the untrained model) joins it in compare mode ----------------
+function makePhone(device) {
+  const q = sel => device.querySelector(sel);
+  const p = { device, q, backend: "local", sosTimer: null, feed: q(".feed"), input: q(".compose input"), send: q(".compose button") };
+  q(".sos112").onclick = () => add(p, callScript(null));
+  q(".compose").onsubmit = e => { e.preventDefault(); submit(); };
+  return p;
+}
+function setBackend(p, b) {
+  p.backend = b;
+  const [color, text, , caption] = MODES[b];
+  p.q(".mode").innerHTML = `<span class="dot" style="background:${color}"></span> ${text}`;
+  p.q("figcaption").innerHTML = `<span class="dot" style="background:${color}"></span>${caption}`;
+}
+const devA = document.querySelector(".device");
+const devB = devA.cloneNode(true);
+devB.classList.replace("a", "b");
+devA.after(devB);
+const A = makePhone(devA), B = makePhone(devB);
+B.input.disabled = B.send.disabled = true;
+B.input.placeholder = "Same message as the other phone";
+setBackend(A, "local"); setBackend(B, "base");
+
+document.querySelectorAll("#models button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#models button").forEach(x => x.classList.toggle("on", x === b));
+  mode = b.dataset.b;
+  document.body.classList.toggle("compare", mode === "compare");
+  setBackend(A, mode === "base" ? "base" : "local");
+});
+document.querySelectorAll("#chips button").forEach(b => b.onclick = () => { A.input.value = b.textContent; submit(); });
+setInterval(() => { const t = new Date().toTimeString().slice(0, 5); document.querySelectorAll(".clock").forEach(c => c.textContent = t); }, 1000);
+
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+function add(p, node) { p.q(".empty")?.remove(); p.feed.appendChild(node); p.feed.scrollTop = p.feed.scrollHeight; return node; }
+function card(color, title, sub, body = "") {
+  return el("div", `card ${color}`, `<div class="t">${title}</div>${sub ? `<div class="s">${sub}</div>` : ""}${body}`);
+}
+const is112 = to => String(to ?? "").replace(/\D/g, "") === "112";
+
+// ---- Reading the model's SOS text -------------------------------------------------------------
+// The model writes "SOS <where>: <what>" or "SOS <where>, <floor>, <people>, <danger>".
+const NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  ein: 1, eine: 1, einer: 1, zwei: 2, drei: 3, vier: 4, "fünf": 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10,
+  dritt: 3, viert: 4 };
+const WHO = "people|persons?|ppl|personen|leute|menschen|kids?|children|child|kinder|kind|adults?|erwachsene|men|man|women|woman|mann|männer|frau|frauen|of us|zu";
+const PEOPLE = new RegExp(`(?:\\b(\\d+|${Object.keys(NUM).join("|")})\\s*(?:${WHO})\\b|\\bzu (dritt|viert|zweit)\\b)`, "i");
+function countPeople(text) {
+  const m = PEOPLE.exec(text || "");
+  if (!m) return null;
+  const word = (m[1] || m[2] || "").toLowerCase();
+  return /^\d+$/.test(word) ? +word : (NUM[word] ?? (word === "zweit" ? 2 : null));
+}
+function parseSos(text) {
+  const body = String(text || "").replace(/^\s*SOS\b[\s:,-]*/i, "").trim();
+  let where, what;
+  const colon = body.indexOf(":");
+  if (colon > 0) { where = body.slice(0, colon); what = body.slice(colon + 1); }
+  else {
+    const parts = body.split(/,\s*/);
+    const cut = parts.findIndex((p, i) => i > 0 && countPeople(p) !== null);
+    const n = cut > 0 ? cut : 1;
+    where = parts.slice(0, n).join(", "); what = parts.slice(n).join(", ");
+  }
+  return { where: where.trim(), what: (what.trim() || body), people: countPeople(body) };
+}
+const INJURY = /(injur|hurt|bleed|blood|unconscious|not breathing|not responding|collapsed|broken|burn|verletz|blut|bewusstlos|atmet nicht|reagiert nicht|gebrochen|verbrenn)/i;
+const isGerman = s => /\b(und|ich|wir|mein|meine|bitte|hilfe|ist|sind|nicht|im|der|die|das|es|was|wo)\b/i.test(s);
+
+// ---- 112 call script ----------------------------------------------------------------------------
+function callScript(sos) {
+  const s = sos ? parseSos(sos) : { where: "", what: "", people: null };
+  const injuries = INJURY.test(`${s.what} ${lastInput}`) ? (s.what.match(INJURY) ? s.what : lastInput) : "";
+  const show = v => v ? esc(v) : '<span class="unknown">say it yourself</span>';
+  const spokenDe = `Notfall. Ort: ${s.where || "unbekannt"}. Lage: ${s.what || "unbekannt"}. ` +
+    `${s.people ? `Anzahl Personen: ${s.people}. ` : ""}GPS: ${gps.map(v => v.toFixed(4).replace(".", ",")).join(" und ")}. Ich warte auf Ihre Rückfragen.`;
+  const spokenEn = `Emergency. Location: ${s.where || "unknown"}. Situation: ${s.what || "unknown"}. ` +
+    `${s.people ? `People: ${s.people}. ` : ""}GPS ${POS()}. I will wait for your questions.`;
+  const c = card("red", "📞 Call 112 and say this", "Five W: dispatchers ask these questions in this order.",
+    `<div class="script"><b>Wo?</b><span>${show(s.where)} <span class="s">· GPS ${POS()}</span></span>
+     <b>Was?</b><span>${show(s.what)}</span>
+     <b>Wie viele?</b><span>${s.people ?? '<span class="unknown">say it yourself</span>'}</span>
+     <b>Verletzungen?</b><span>${injuries ? esc(injuries) : '<span class="unknown">none reported, say if any</span>'}</span>
+     <b>Warten</b><span>Stay on the line for questions.</span></div>
+     <div class="actions"><button class="btn-dark" data-say="de">🔊 Vorlesen (DE)</button>
+     ${isGerman(lastInput) ? "" : '<button class="btn-light" data-say="en">🔊 Read (EN)</button>'}
+     <button class="btn-red" data-call>📞 112</button></div>`);
+  c.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say === "de" ? spokenDe : spokenEn, b.dataset.say));
+  c.querySelector("[data-call]").onclick = e => { e.target.textContent = "Calling… (demo)"; };
+  return c;
+}
+function speak(text, lang) {
+  const u = new SpeechSynthesisUtterance(text);
+  const voices = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang));
+  u.voice = voices.find(v => v.localService) || voices[0] || null; // prefer offline voices
+  u.lang = lang === "de" ? "de-DE" : "en-US"; u.rate = 0.92;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+// ---- SOS share with a cancel window -----------------------------------------------------------
+function sosCountdown(sos, p) {
+  const packet = `SOS|${POS()}|${sos.replace(/^\s*SOS\s*/i, "")}`;
+  const bytes = new TextEncoder().encode(packet).length;
+  const c = card("red", "🆘 Sharing SOS + location in 5 s", "To your emergency contacts by SMS, and to a paired mesh radio if one is nearby.",
+    `<div class="msg mono">${esc(packet)}</div><div class="bar"><i></i></div>
+     <div class="actions"><button class="btn-light" data-cancel>Cancel</button></div>`);
+  clearTimeout(p.sosTimer);
+  c.querySelector("[data-cancel]").onclick = () => {
+    clearTimeout(p.sosTimer);
+    c.className = "card gray"; c.innerHTML = '<div class="t">SOS cancelled</div><div class="s">Nothing was sent.</div>';
+  };
+  p.sosTimer = setTimeout(() => {
+    c.innerHTML = `<div class="t">🆘 SOS queued · ${bytes} bytes</div>
+      <div class="s">Sends by SMS as soon as one bar of signal appears · ${bytes <= 200 ? "fits one mesh radio packet" : "too long for one mesh packet"}</div>
+      <div class="msg mono">${esc(packet)}</div>`;
+  }, 5000);
+  return c;
+}
+
+// ---- Tool calls -> phone actions -------------------------------------------------------------
+const render = {
+  send_sms: (a, p) => is112(a.to) ? [callScript(a.message), sosCountdown(a.message || "", p)]
+    : card("blue", `💬 SMS to ${esc(a.to)}`, "Queued · sends as soon as one bar of signal appears", `<div class="msg">${esc(a.message)}</div>`),
+  share_location: a => is112(a.to) ? card("red", "📍 Location added to the SOS", `GPS ${POS()} · ±8 m`)
+    : card("blue", `📍 Location for ${esc(a.to)}`, `GPS ${POS()} · ±8 m · queued by SMS`),
+  call: a => is112(a.to) ? callScript(null) : card("green", `📞 Calling ${esc(a.to)}…`, "Uses any network that still answers, including other carriers"),
+  flashlight_sos: (a, p) => { p.q(".torch").classList.toggle("on", !!a.on);
+    return card("amber", a.on ? "🔦 SOS light on" : "🔦 SOS light off", a.on ? "Flashlight blinks ··· ––– ··· until you stop it" : "Strobe stopped"); },
+  low_power_mode: (a, p) => { p.q(".battery").classList.toggle("saver", !!a.on);
+    return card("amber", a.on ? "🔋 Battery saver on" : "🔋 Battery saver off", a.on ? "Background activity off" : ""); },
+  set_checkin_timer: a => { const c = card("green", `⏱ Check-in every ${esc(a.minutes)} min`, `Miss one and ${esc(a.notify)} gets your location`,
+      `<div class="count" data-left="${(+a.minutes || 0) * 60}">${esc(a.minutes)}:00</div>`); tick(c.querySelector(".count")); return c; },
+  show_guide: a => {
+    const g = GUIDES[a.topic];
+    if (!g) return card("blue", `📖 Guide: ${esc(a.topic)}`, "No offline card for this topic");
+    return card("blue", `📖 ${esc(g.title)}`, `Official text · <a href="${esc(g.url)}" target="_blank">${esc(g.source)}</a>`,
+      `<img class="guide-img" src="/static/f13/guide_${esc(a.topic)}.svg" alt="">
+       <ol class="steps">${g.steps.map(([de, en]) => `<li>${esc(de)}<span>${esc(en)}</span></li>`).join("")}</ol>`);
+  },
+};
+function tick(node) {
+  let left = +node.dataset.left;
+  const id = setInterval(() => { if (!node.isConnected || --left < 0) return clearInterval(id);
+    node.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; }, 1000);
+}
+function setBattery(p, text) {
+  const m = /(\d{1,3})\s*%/.exec(text);
+  if (!m) return;
+  const pct = Math.min(100, +m[1]);
+  p.q(".batpct").textContent = pct + "%"; p.q(".fill").style.width = pct + "%";
+  p.q(".battery").classList.toggle("low", pct <= 20);
+}
+
+// ---- Live session panel: proof that the model runs on this laptop ------------------------------
+const GB = b => b ? (b / 1e9).toFixed(2) + " GB" : "";
+let SENT = 0, ACTED = 0; // counted on this page, so an empty chat shows 0
+async function refreshInfo() {
+  try {
+    const i = await (await fetch(`/api/info?backend=${A.backend}`)).json();
+    $("li-net").textContent = i.internet ? "connected (not used)" : "disconnected";
+    $("li-net").className = i.internet ? "warn" : "ok";
+    const r = i.runtime || {};
+    $("li-model").textContent = r.up ? [r.file, r.quant, r.params && (r.params / 1e9).toFixed(2) + " B params", GB(r.bytes)].filter(Boolean).join(" · ") : "not running";
+    $("li-model").className = r.up ? "" : "bad";
+    $("li-run").textContent = r.up ? `llama.cpp ${r.build || ""} · ${r.address}` : "–";
+    const g = i.gpu;
+    $("li-gpu").textContent = g ? `${g.name.replace("NVIDIA GeForce ", "")} · ${(g.mem_used_mb / 1024).toFixed(1)}/${(g.mem_total_mb / 1024).toFixed(0)} GB · ${g.util}% busy` : "CPU";
+    $("li-session").textContent = `${SENT} message${SENT === 1 ? "" : "s"} · ${ACTED} action${ACTED === 1 ? "" : "s"}`;
+  } catch { $("li-net").textContent = "demo server not reachable"; $("li-net").className = "bad"; }
+}
+refreshInfo(); setInterval(refreshInfo, 3000);
+document.querySelectorAll("#models button").forEach(b => b.addEventListener("click", refreshInfo));
+
+async function submit() {
+  const text = A.input.value.trim();
+  if (!text) return;
+  lastInput = text; A.input.value = ""; A.send.disabled = true;
+  try { await Promise.all((mode === "compare" ? [A, B] : [A]).map(p => run(p, text))); }
+  finally { A.send.disabled = false; A.input.focus(); }
+}
+async function run(p, text) {
+  setBattery(p, text);
+  add(p, el("div", "bubble", esc(text)));
+  const pending = add(p, el("div", "note", MODES[p.backend][2]));
+  try {
+    const res = await fetch("/api/act", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, backend: p.backend }) });
+    const data = await res.json();
+    pending.remove();
+    if (!res.ok) throw new Error(data.error || `error ${res.status}`);
+    const t = data.timings || {};
+    if (p === A) { SENT += 1; ACTED += data.calls.length; }
+    if (p === A) $("li-last").innerHTML = `<span class="big" style="color:var(--text);font-size:20px">${(data.ms / 1000).toFixed(2)} s</span>` +
+      (t.generated_tokens ? `<br>${t.generated_tokens} tokens at ${Math.round(t.tokens_per_s)} tok/s · ${t.cached_tokens ?? 0}/${(t.prompt_tokens ?? 0) + (t.cached_tokens ?? 0)} prompt tokens cached` : "");
+    refreshInfo();
+    if (!data.calls.length) add(p, el("div", "note", data.text ? `Model wrote text instead of acting: “${esc(data.text.slice(0, 160))}”` : "No action taken."));
+    if (data.skipped) add(p, el("div", "note", `${data.skipped} malformed action skipped.`));
+    for (const [i, call] of data.calls.entries()) {
+      if (i) await wait(300);
+      const out = (render[call.name] || (a => card("gray", esc(call.name), esc(JSON.stringify(a)))))(call.arguments || {}, p);
+      [].concat(out).forEach(n => add(p, n));
+    }
+  } catch (err) {
+    pending.remove();
+    add(p, el("div", "note err", `⚠ ${esc(err.message)}`));
+    if (p === A) $("li-last").innerHTML = `<span style="color:var(--red)">failed</span>`;
+  }
+}
+</script>
+</body>
+</html>

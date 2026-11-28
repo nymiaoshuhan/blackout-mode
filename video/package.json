@@ -1,0 +1,20 @@
+{
+  "name": "blackout-mode-video",
+  "private": true,
+  "description": "2-minute demo video for Blackout Mode, built with Remotion",
+  "scripts": {
+    "studio": "remotion studio src/index.ts --port=8123",
+    "render": "remotion render src/index.ts BlackoutMode out/blackout-mode.mp4 --port=8123",
+    "still": "remotion still src/index.ts BlackoutMode out/still.png --port=8123"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.547",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 397" width="640" height="397" role="img" aria-labelledby="dv9eba30-t dv9eba30-d" font-family="Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="dv9eba30-t">Emergency SOS and rescue coordination</title>
+<desc id="dv9eba30-d">Sequence: Emergency SOS and rescue coordination. 8 steps in order: 1. Person → Phone: Panicked message; 2. Phone: Run on-device model; 3. Phone → Person: 112 call script; 4. Person: Calls 112; 5. Phone → Mesh radio: SOS packet; 6. Mesh radio → Rescue post: Forwards packet; 7. Rescue post → Gemini 4: Situation report; 8. Gemini 4 → Rescue post: Priorities.</desc>
+<rect width="640" height="397" fill="#ffffff" data-role="background"/>
+<!--Title--><g data-part="title" data-role="title"><title>Title</title>
+<text x="320" y="31.4" font-size="15" font-weight="500" fill="#000000" text-anchor="middle" data-role="title">Emergency SOS and rescue coordination</text>
+</g>
+<g transform="translate(20 49)"><!--Person--><g data-part="person"><title>Person</title>
+<line x1="60" y1="26" x2="60" y2="328" stroke="#000000" stroke-width="1"/>
+</g><!--Phone--><g data-part="phone"><title>Phone</title>
+<line x1="180" y1="26" x2="180" y2="328" stroke="#000000" stroke-width="1"/>
+</g><!--Mesh radio--><g data-part="mesh-radio"><title>Mesh radio</title>
+<line x1="300" y1="26" x2="300" y2="328" stroke="#000000" stroke-width="1"/>
+</g><!--Rescue post--><g data-part="rescue-post"><title>Rescue post</title>
+<line x1="420" y1="26" x2="420" y2="328" stroke="#000000" stroke-width="1"/>
+</g><!--Gemini 4--><g data-part="gemini-4"><title>Gemini 4</title>
+<line x1="540" y1="26" x2="540" y2="328" stroke="#000000" stroke-width="1"/>
+</g><!--1. Panicked message--><g data-part="person.phone"><title>1. Panicked message</title>
+<path d="M60 57L175.8 57" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M180 57L173 59.75L173 54.25Z" fill="#000000"/>
+<text x="120" y="50.97" font-size="11" fill="#000000" text-anchor="middle" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke" data-role="label">1. Panicked message</text>
+</g><!--2. Run on-device model--><g data-part="phone.phone"><title>2. Run on-device model</title>
+<path d="M180 102L206 102L206 116L184.2 116" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M180 116L187 113.25L187 118.75Z" fill="#000000"/>
+<text x="188" y="81.97" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke" data-role="label">2. Run</text>
+<text x="188" y="95.97" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke" data-role="label">on-device model</text>
+</g><!--3. 112 call script--><g data-part="phone.person"><title>3. 112 call script</title>
+<path d="M180 147L64.2 147" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="6 3"/>
+<path d="M60 147L67 144.25L67 149.75Z" fill="#000000"/>
+<text x="120" y="140.97" font-size="11" fill="#000000" text-anchor="middle" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke" data-role="label">3. 112 call script</text>
+</g><!--4. Calls 112--><g data-part="person.person"><title>4. Calls 112</title>
+<path d="M60 178L86 178L86 192L64.2 192" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M60 192L67 189.25L67 194.75Z" fill="#000000"/>
+<text x="68" y="171.97" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke" data-role="label">4. Calls 112</text>
+</g><!--5. SOS packet--><g data-part="phone.mesh-radio"><title>5. SOS packet</title>
+<path d="M180 223L295.8 223" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M300 223L293 225.75L293 220.25Z" fill="#000000"/>
+<text x="240" y="216.97" font-size="11" fill="#000000" text-anchor="middle" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke" data-role="label">5. SOS packet</text>
+</g><!--6. Forwards packet--><g data-part="mesh-radio.rescue-post"><title>6. Forwards packet</title>
+<path d="M300 254L415.8 254" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M420 254L413 256.75L413 251.25Z" fill="#000000"/>
+<text x="360" y="247.97" font-size="11" fill="#000000" text-anchor="middle" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke" data-role="label">6. Forwards packet</text>
+</g><!--7. Situation report--><g data-part="rescue-post.gemini-4"><title>7. Situation report</title>
+<path d="M420 285L535.8 285" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M540 285L533 287.75L533 282.25Z" fill="#000000"/>
+<text x="480" y="278.97" font-size="11" fill="#000000" text-anchor="middle" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke" data-role="label">7. Situation report</text>
+</g><!--8. Priorities--><g data-part="gemini-4.rescue-post"><title>8. Priorities</title>
+<path d="M540 316L424.2 316" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="6 3"/>
+<path d="M420 316L427 313.25L427 318.75Z" fill="#000000"/>
+<text x="480" y="309.97" font-size="11" fill="#000000" text-anchor="middle" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke" data-role="label">8. Priorities</text>
+</g><!--Person--><g data-part="person"><title>Person</title>
+<rect x="21.18" y="0" width="77.63" height="26" fill="#ffcf22" stroke="#000000" stroke-width="1.5"/>
+<text x="60" y="16.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Person</text>
+</g><!--Phone--><g data-part="phone"><title>Phone</title>
+<rect x="141.18" y="0" width="77.63" height="26" fill="#ffcf22" stroke="#000000" stroke-width="1.5"/>
+<text x="180" y="16.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Phone</text>
+</g><!--Mesh radio--><g data-part="mesh-radio"><title>Mesh radio</title>
+<rect x="261.18" y="0" width="77.63" height="26" fill="#ffcf22" stroke="#000000" stroke-width="1.5"/>
+<text x="300" y="16.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Mesh radio</text>
+</g><!--Rescue post--><g data-part="rescue-post"><title>Rescue post</title>
+<rect x="381.18" y="0" width="77.63" height="26" fill="#ffcf22" stroke="#000000" stroke-width="1.5"/>
+<text x="420" y="16.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Rescue post</text>
+</g><!--Gemini 4--><g data-part="gemini-4"><title>Gemini 4</title>
+<rect x="501.18" y="0" width="77.63" height="26" fill="#ffcf22" stroke="#000000" stroke-width="1.5"/>
+<text x="540" y="16.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Gemini 4</text>
+</g></g>
+</svg>

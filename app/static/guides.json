@@ -1,0 +1,90 @@
+{
+  "_note": "German steps are quoted verbatim from the official source page; English lines are our translation. Re-check every quote against its source before release. Stored on the phone so the cards work offline.",
+  "flood": {
+    "title": "Hochwasser",
+    "source": "BBK – Vorsorge und Handeln bei Hochwasser",
+    "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Mit-Naturgefahren-umgehen/Hochwasser/_documents/hochwasser-handeln_dossier2.html",
+    "steps": [
+      ["Halten Sie sich während des Hochwassers nicht im Keller auf, das ist lebensgefährlich.", "Do not stay in the cellar during a flood; it is life-threatening."],
+      ["Bringen Sie Kinder und ältere Menschen in Sicherheit.", "Bring children and older people to safety."],
+      ["Schalten Sie frühzeitig den Strom für die Gebäudeteile und Räume ab, die vom eindringenden Wasser gefährdet sind.", "Switch off power early for the parts of the building the water could reach."],
+      ["Halten Sie dafür Ihr Notfallgepäck bereit.", "Keep your emergency bag ready for this."]
+    ]
+  },
+  "fire": {
+    "title": "Brand",
+    "source": "BBK – Brandschutz: Was tun, wenn es brennt?",
+    "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Brandschutz/_documents/feuer-verhalten_dossier2.html",
+    "steps": [
+      ["Betreten Sie niemals verqualmte Räume! Dort bilden sich giftige Brandgase.", "Never enter smoke-filled rooms! Toxic fire gases form there."],
+      ["Sollten Sie sich in einem verqualmten Raum befinden, so bewegen Sie sich kriechend auf dem Boden vorwärts.", "If you are in a smoke-filled room, crawl forward along the floor."]
+    ]
+  },
+  "earthquake": {
+    "title": "Erdbeben",
+    "source": "BBK – Erdbeben",
+    "url": "https://www.bbk.bund.de/DE/Themen/Risikomanagement/Baulicher-Bevoelkerungsschutz/Schutz-vor-geologischen-Gefahren/Erdbeben/erdbeben_node.html",
+    "steps": [
+      ["Stellen Sie Versorgungsleitungen (Gas, Wasser, Strom) bis zur Prüfung ab.", "Shut off utilities (gas, water, power) until they are checked."],
+      ["Beim Bruch von Gasleitungen besteht Brand- und Explosionsgefahr.", "Broken gas lines create a risk of fire and explosion."],
+      ["Denken Sie an die Gefahr von Nachbeben.", "Remember the risk of aftershocks."]
+    ]
+  },
+  "storm": {
+    "title": "Sturm und Unwetter",
+    "source": "BBK – Vorsorge und Handeln bei Sturm, Gewitter und Hagel",
+    "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Mit-Naturgefahren-umgehen/Unwetter/unwetter_node.html",
+    "steps": [
+      ["Wichtigste Regel: Zuhause bleiben!", "Most important rule: stay at home!"],
+      ["Sichern Sie bewegliche Gegenstände im Außenbereich gegen Sturmböen.", "Secure loose objects outside against gusts."]
+    ]
+  },
+  "power_outage": {
+    "title": "Stromausfall",
+    "source": "BBK – Vorsorge und Handeln bei Stromausfall",
+    "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Stromausfall/stromausfall_node.html",
+    "steps": [
+      ["In der Regel werden Stromausfälle in wenigen Stunden behoben.", "Power outages are usually fixed within a few hours."],
+      ["Auch mit warmer Kleidung und Decken lässt sich die Heizung eine Zeit lang ersetzen.", "Warm clothes and blankets can replace heating for a while."]
+    ]
+  },
+  "gas_leak": {
+    "title": "Gasgeruch",
+    "source": "BBK – Verhalten bei besonderen Gefahrenlagen (Quelle vor Release prüfen)",
+    "url": "https://www.bbk.bund.de/SharedDocs/Downloads/DE/Mediathek/Publikationen/Flyer/flyer_verhalten-besondere-gefahrenlagen.pdf?__blob=publicationFile&v=5",
+    "steps": [
+      ["Benutzen Sie keine Streichhölzer oder Feuerzeuge – es könnten Gasleitungen zerstört sein.", "Do not use matches or lighters – gas lines could be damaged."],
+      ["Entfernen Sie sich unverzüglich!", "Leave immediately!"]
+    ]
+  },
+  "bleeding": {
+    "title": "Starke Blutung",
+    "source": "DRK – Blutungen",
+    "url": "https://www.drk.de/hilfe-in-deutschland/erste-hilfe/blutungen-und-blutstillung/blutungen/",
+    "steps": [
+      ["In lebensbedrohlichen Situationen, z. B. bei starken Blutungen, immer den Notruf 112 wählen!", "In life-threatening situations such as heavy bleeding, always call 112!"],
+      ["Starke Blutungen durch direkten Druck stoppen, möglichst keimarmes Material (z. B. Tuch) auf die Wunde pressen und/oder Druckverband anlegen.", "Stop heavy bleeding with direct pressure: press low-germ material (e.g. a cloth) onto the wound and/or apply a pressure bandage."],
+      ["Wenn möglich, betroffene Extremität hochhalten (lassen)", "If possible, raise the injured limb."],
+      ["Betroffene Person zudecken, betreuen, beruhigen und trösten", "Cover the person, stay with them, calm and comfort them."]
+    ]
+  },
+  "cpr": {
+    "title": "Wiederbelebung",
+    "source": "DRK – Herz-Lungen-Wiederbelebung",
+    "url": "https://www.drk.de/hilfe-in-deutschland/erste-hilfe/herz-lungen-wiederbelebung/",
+    "steps": [
+      ["Notruf 112 veranlassen bzw. selbst durchführen (falls noch nicht geschehen).", "Make sure 112 is called, or call yourself (if not done yet)."],
+      ["30 x Herzdruckmassage.", "30 chest compressions."],
+      ["2 x Atemspende.", "2 rescue breaths."],
+      ["Herzdruckmassagen und Atemspenden im Wechsel so lange durchführen, bis der Rettungsdienst eintrifft", "Alternate compressions and breaths until the ambulance arrives."]
+    ]
+  },
+  "shelters": {
+    "title": "Notfall-Anlaufstellen",
+    "source": "BBK – Katastrophenschutz-Leuchttürme (Konzept). Die konkreten Adressen kommen von Ihrer Gemeinde.",
+    "url": "https://www.bbk.bund.de/SharedDocs/Downloads/DE/Mediathek/Publikationen/Krisenmanagement/katastrophenleuchttuerme_download.pdf?__blob=publicationFile&v=4",
+    "steps": [
+      ["Die Liste der Notfall-Infopunkte und Notunterkünfte Ihrer Gemeinde wird hier offline gespeichert.", "Your municipality's list of emergency info points and shelters is stored here offline. (App text, not an official quote.)"]
+    ]
+  }
+}
