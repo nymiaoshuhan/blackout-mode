@@ -11,7 +11,7 @@ const STEPS = [
 ];
 
 // The iteration that did not help: kept honest on screen.
-const ROLLBACK = "Iteration 2: +400 rows against invented facts. Invented facts fell 28 → 18, but the score fell 0.904 → 0.857. Rolled back.";
+const ROLLBACK = "Iteration 2: +400 rows against invented facts. Invented facts in 81 SMS fell 28 → 18, but the score fell 0.904 → 0.857. Rolled back.";
 
 export const Build: React.FC = () => (
   <SceneFade>
@@ -32,7 +32,7 @@ export const Build: React.FC = () => (
         <div style={{ fontSize: 30, color: COLORS.amber, marginTop: 18, lineHeight: 1.4 }}>{ROLLBACK}</div>
       </Appear>
       <Appear at={7.4}>
-        <div style={{ fontSize: 26, color: COLORS.muted }}>Training data is synthetic. Stress test on 30 real disaster SMS, never trained on: 2 of 2 life-threatening caught, 5 false alarms on 28 (preliminary).</div>
+        <div style={{ fontSize: 30, color: COLORS.muted, lineHeight: 1.4 }}>Training data is synthetic. Stress test on 30 real disaster SMS, never trained on: 2 of 2 life-threatening caught, 5 false alarms on 28 (preliminary).</div>
       </Appear>
     </AbsoluteFill>
   </SceneFade>
