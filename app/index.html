@@ -261,7 +261,9 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// Model output picks keys (tool names, guide topics): look them up as own properties only, never "constructor" etc.
+const own = (obj, key) => Object.hasOwn(obj, key) ? obj[key] : undefined;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let mode = "local", lastInput = "";
 
@@ -412,9 +414,9 @@ const render = {
   set_checkin_timer: a => { const c = card("green", `⏱ Check-in every ${esc(a.minutes)} min`, `Miss one and ${esc(a.notify)} gets your location`,
       `<div class="count" data-left="${(+a.minutes || 0) * 60}">${esc(a.minutes)}:00</div>`); tick(c.querySelector(".count")); return c; },
   show_guide: a => {
-    const g = GUIDES[a.topic];
+    const g = own(GUIDES, a.topic);
     if (!g) return card("blue", `📖 Guide: ${esc(a.topic)}`, "No offline card for this topic");
-    return card("blue", `📖 ${esc(g.title)}`, `Official text · <a href="${esc(g.url)}" target="_blank">${esc(g.source)}</a>`,
+    return card("blue", `📖 ${esc(g.title)}`, `Official text · <a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${esc(g.source)}</a>`,
       `<img class="guide-img" src="/static/f13/guide_${esc(a.topic)}.svg" alt="">
        <ol class="steps">${g.steps.map(([de, en]) => `<li>${esc(de)}<span>${esc(en)}</span></li>`).join("")}</ol>`);
   },
@@ -554,15 +556,16 @@ async function run(p, text) {
     if (!res.ok) throw new Error(data.error || `error ${res.status}`);
     const t = data.timings || {};
     if (p === A) { SENT += 1; ACTED += data.calls.length; }
-    if (p === A) $("li-last").innerHTML = `<span class="big" style="color:var(--text);font-size:20px">${(data.ms / 1000).toFixed(2)} s</span>` +
-      (t.generated_tokens ? `<br>${t.generated_tokens} tokens at ${Math.round(t.tokens_per_s)} tok/s · ${t.cached_tokens ?? 0}/${(t.prompt_tokens ?? 0) + (t.cached_tokens ?? 0)} prompt tokens cached` : "");
+    const n = v => Number(v) || 0; // timings are numbers; never put anything else into the HTML
+    if (p === A) $("li-last").innerHTML = `<span class="big" style="color:var(--text);font-size:20px">${(n(data.ms) / 1000).toFixed(2)} s</span>` +
+      (t.generated_tokens ? `<br>${n(t.generated_tokens)} tokens at ${Math.round(n(t.tokens_per_s))} tok/s · ${n(t.cached_tokens)}/${n(t.prompt_tokens) + n(t.cached_tokens)} prompt tokens cached` : "");
     refreshInfo();
     if (!data.calls.length) add(p, el("div", "note", data.text ? `No action · model replied: “${esc(data.text.slice(0, 160))}”` : "No action taken."));
     if (data.skipped) add(p, el("div", "note", `${data.skipped} malformed action skipped.`));
     const g = grade(text, data.calls);
     for (const [i, call] of data.calls.entries()) {
       if (i) await wait(300);
-      const out = (render[call.name] || (a => card("gray", esc(call.name), esc(JSON.stringify(a)))))(call.arguments || {}, p);
+      const out = (own(render, call.name) || (a => card("gray", esc(call.name), esc(JSON.stringify(a)))))(call.arguments || {}, p);
       [].concat(out).forEach(n => add(p, n));
       if (g.marks[i]) add(p, el("div", `grade ${g.marks[i][0]}`, esc(g.marks[i][1])));
     }

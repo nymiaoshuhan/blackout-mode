@@ -162,7 +162,24 @@ npm run render   # renders out/blackout-mode.mp4
 - **distil labs:** Synthetic data pipeline, LoRA fine-tuning, and model evaluation.
 - **F13:** Illustration generation via `tools/f13_assets.py`.
 - **Google Gemini:** Comparison benchmarks, label audits, frame review, and documentation drafting.
-- **Aikido:** TODO security scan result.
+- **Aikido:** security scan of this repository. The first scan found 9 grouped issues (1 high, 5 medium, 3 low). See [Security](#security).
+
+## Security
+
+Aikido scanned the repository on Saturday evening. What we changed, and what we judged not applicable:
+
+| Finding | Verdict | What we did |
+|---|---|---|
+| Uncontrolled resource consumption (`app/server.py`) | Real | The request body is capped at 16 KB (413 above that). |
+| Missing authentication (`app/server.py`) | Real for a local server | The server listens on 127.0.0.1 only. It now accepts only `127.0.0.1`/`localhost` Host headers (stops DNS rebinding), only `application/json` bodies, and only its own Origin. Other websites open in the same browser can no longer call the model. |
+| Information exposure through sent data (`app/server.py`) | Real | Error responses no longer include exception text or the model server's reply; details go to the server terminal only. |
+| XSS / document write (`app/index.html`, `tools/f13_assets.py`) | Partly real | Model output was already escaped. Now `'` is escaped too, tool names and guide topics are looked up as own properties only, timings are forced to numbers, and every response carries a Content-Security-Policy: the page can only talk to its own server, and static SVG/JSON files are sandboxed. `tools/f13_assets.py` already rejected generated SVGs containing scripts or external references. |
+| Exposure of sensitive information (`app/index.html`) | Real, minor | External guide links open with `rel="noopener noreferrer"`. |
+| Remote code execution (`app/server.py`) | Not applicable | `subprocess` runs only `nvidia-smi` with a fixed argument list, no shell and no user input. |
+| SSRF (`app/server.py`, `tools/f13_assets.py`) | Not applicable | Request URLs come from environment variables set by whoever runs the tool; the backend name from the page is checked against a fixed list. |
+| GitHub organization IP allow list | Not applicable | Personal account, not an organization. |
+
+The checks we ran after the fixes (normal use works; foreign Host, foreign Origin, non-JSON body, oversized body, non-object JSON and path traversal are all refused) are listed in the commit that made the changes.
 
 ## Repository layout
 

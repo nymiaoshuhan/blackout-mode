@@ -14,9 +14,11 @@ Use 127.0.0.1, not localhost: on Windows "localhost" tries IPv6 first and adds a
 import json
 import os
 import socket
-import subprocess
+import subprocess  # only runs nvidia-smi with a fixed argument list, never with user input
+import sys
 import threading
 import time
+import traceback
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -148,16 +150,39 @@ def act(text, name):
                         "server_ms": round((t.get("prompt_ms") or 0) + (t.get("predicted_ms") or 0))}}
 
 
+MAX_BODY = 16 * 1024  # one message is at most 2,000 characters; anything bigger is not a real request
+# The page may only talk to this server: no external scripts, styles, images or requests.
+CSP_PAGE = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; "
+            "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+# Static files (SVG drawings, JSON) never run scripts, even when opened directly.
+CSP_STATIC = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"
+
+
 class Handler(BaseHTTPRequestHandler):
+    allowed_hosts = set()  # filled in at startup from HOST and PORT
+    allowed_origins = set()
+
     def _send(self, status, payload, content_type="application/json"):
         data = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
+        self.send_header("Content-Security-Policy", CSP_PAGE if content_type.startswith("text/html") else CSP_STATIC)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
         self.end_headers()
         self.wfile.write(data)
 
+    def _host_ok(self):
+        # Blocks DNS rebinding: a foreign website that points its own name at 127.0.0.1 sends its own Host header.
+        if self.headers.get("Host", "") in self.allowed_hosts:
+            return True
+        self._send(421, {"error": "unknown host"})
+        return False
+
     def do_GET(self):
+        if not self._host_ok():
+            return
         path = self.path.split("?", 1)[0]
         if path in ("/", "/index.html"):
             return self._send(200, (ROOT / "index.html").read_bytes(), "text/html; charset=utf-8")
@@ -173,10 +198,24 @@ class Handler(BaseHTTPRequestHandler):
         self._send(404, {"error": "not found"})
 
     def do_POST(self):
+        if not self._host_ok():
+            return
         if self.path != "/api/act":
             return self._send(404, {"error": "not found"})
+        # Only this page may ask the model: other websites in the same browser cannot send JSON here without a
+        # CORS preflight, which this server never answers, and a browser always sends their Origin.
+        origin = self.headers.get("Origin")
+        if origin is not None and origin not in self.allowed_origins:
+            return self._send(403, {"error": "forbidden origin"})
+        if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
+            return self._send(415, {"error": "send application/json"})
         try:
-            payload = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+            length = int(self.headers.get("Content-Length", 0))
+            if not 0 <= length <= MAX_BODY:
+                return self._send(413, {"error": "request too large"})
+            payload = json.loads(self.rfile.read(length) or b"{}")
+            if not isinstance(payload, dict):
+                raise ValueError("not an object")
             text = str(payload.get("text", "")).strip()[:2000]
             name = payload.get("backend", "local")
         except ValueError:
@@ -185,12 +224,15 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, {"error": "need text and backend local|base"})
         try:
             self._send(200, act(text, name))
+        # Details go to this terminal only; the page gets a short message without internals.
         except urllib.error.HTTPError as err:
-            self._send(502, {"error": f"model returned {err.code}", "detail": err.read().decode(errors="replace")[:300]})
+            print(f"model returned {err.code}: {err.read().decode(errors='replace')[:300]}", file=sys.stderr)
+            self._send(502, {"error": f"model returned {err.code}"})
         except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError):
             self._send(503, {"error": UNREACHABLE[name]})
-        except Exception as err:  # never leave the page without an answer during a live demo
-            self._send(500, {"error": f"unexpected error: {type(err).__name__}: {err}"})
+        except Exception:  # never leave the page without an answer during a live demo
+            traceback.print_exc()
+            self._send(500, {"error": "unexpected error, see the server terminal"})
 
     def log_message(self, fmt, *args):
         pass
@@ -198,5 +240,8 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     host, port = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", 8000))
+    names = {"127.0.0.1", "localhost", host}
+    Handler.allowed_hosts = {f"{n}:{port}" for n in names}
+    Handler.allowed_origins = {f"http://{n}:{port}" for n in names}
     print(f"Blackout Mode demo on http://{'localhost' if host == '127.0.0.1' else host}:{port}")
     ThreadingHTTPServer((host, port), Handler).serve_forever()
