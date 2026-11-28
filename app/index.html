@@ -138,6 +138,9 @@
   .script { margin-top: 8px; display: grid; grid-template-columns: 112px 1fr; gap: 5px 10px; font-size: 14px; }
   .script b { color: var(--s-sub); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; padding-top: 2px; }
   .script .unknown { color: #6b7080; font-style: italic; }
+  .keys { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 4px; }
+  .keys span { background: var(--s-well); border: 1px solid var(--s-line); border-radius: 7px; padding: 4px 8px;
+               font-size: 13.5px; font-weight: 650; line-height: 1.2; }
   /* Germany pack phrase card: German line, pronunciation, English meaning */
   .phrases { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 8px; }
   .phrases div { background: var(--s-well); border: 1px solid var(--s-line); border-radius: 10px; padding: 7px 10px; }
@@ -422,11 +425,23 @@ function speak(text, lang) {
 }
 
 // ---- SOS share with a cancel window -----------------------------------------------------------
+// The SOS as keywords: what a reader takes in at a glance. Split at commas, colons, sentence ends and
+// dashes; "3. Stock" is an ordinal, not a sentence end.
+function keywords(sos) {
+  return String(sos || "").replace(/^\s*SOS\b[\s:,!-]*/i, "")
+    .split(/\s*[,;:]\s*|(?<!\d)\.\s+|\s+[-–]\s+/)
+    .map(k => k.replace(/[.!]+$/, "").trim()).filter(Boolean);
+}
+function keyChips(sos) {
+  const keys = keywords(sos), chars = String(sos || "").replace(/^\s*SOS\b[\s:,!-]*/i, "").length;
+  return `<div class="keys">${keys.map(k => `<span>${esc(k)}</span>`).join("")}</div>
+    <div class="s">${keys.length} keyword${keys.length === 1 ? "" : "s"} · ${chars} characters</div>`;
+}
 function sosCountdown(sos, p) {
   const packet = `SOS|${POS()}|${sos.replace(/^\s*SOS\s*/i, "")}`;
   const bytes = new TextEncoder().encode(packet).length;
   const c = card("red", "🆘 Sharing SOS + location in 5 s", "To your emergency contacts by SMS, and to a paired mesh radio if one is nearby.",
-    `<div class="msg mono">${esc(packet)}</div><div class="bar"><i></i></div>
+    `${keyChips(sos)}<div class="bar"><i></i></div>
      <div class="actions"><button class="btn-light" data-cancel>Cancel</button></div>`);
   clearTimeout(p.sosTimer);
   c.querySelector("[data-cancel]").onclick = () => {
@@ -436,7 +451,7 @@ function sosCountdown(sos, p) {
   p.sosTimer = setTimeout(() => {
     c.innerHTML = `<div class="t">🆘 SOS queued · ${bytes} bytes</div>
       <div class="s">Sends by SMS as soon as one bar of signal appears · ${bytes <= 200 ? "fits one mesh radio packet" : "too long for one mesh packet"}</div>
-      <div class="msg mono">${esc(packet)}</div>`;
+      ${keyChips(sos)}`;
   }, 5000);
   return c;
 }
