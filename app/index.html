@@ -137,11 +137,14 @@
   .card .mono { font-family: ui-monospace, Consolas, monospace; font-size: 11px; word-break: break-all; }
   .script { margin-top: 8px; display: grid; grid-template-columns: 112px 1fr; gap: 5px 10px; font-size: 14px; }
   .script b { color: var(--s-sub); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; padding-top: 2px; }
-  .script .unknown, .keys .unknown { color: #6b7080; font-style: italic; }
-  .keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .keys span { background: var(--s-well); border: 1px solid var(--s-line); border-radius: 8px; padding: 5px 9px;
-               font-size: 15px; font-weight: 650; line-height: 1.2; }
-  .keys span.unknown { font-weight: 400; border-style: dashed; }
+  .script .unknown { color: #6b7080; font-style: italic; }
+  /* Germany pack phrase card: German line, pronunciation, English meaning */
+  .phrases { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 8px; }
+  .phrases div { background: var(--s-well); border: 1px solid var(--s-line); border-radius: 10px; padding: 7px 10px; }
+  .phrases b { display: block; font-size: 15.5px; font-weight: 700; line-height: 1.25; }
+  .phrases i { display: block; font-size: 11.5px; color: #c9a24a; font-style: normal; letter-spacing: .02em; margin-top: 2px; }
+  .phrases span { display: block; font-size: 11.5px; color: var(--s-sub); }
+  .pack { font-size: 11.5px; color: var(--s-sub); margin-top: 2px; }
   .actions { display: flex; gap: 8px; margin-top: 10px; }
   .actions button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; padding: 10px 4px; font-size: 13px; font-weight: 600; white-space: nowrap; }
   .btn-dark { background: #e9ebf1; color: #0b0c10; } .btn-red { background: var(--red); color: #fff; } .btn-light { background: #252935; color: var(--s-text); }
@@ -169,7 +172,7 @@
 <body>
 <div class="side">
   <h1>Blackout Mode</h1>
-  <p class="lead">An emergency assistant built on a phone-sized 1.2 GB model that needs no internet, shown here running on this laptop. One message in, the right actions out. It never writes advice: guide cards are official BBK and Red Cross text.</p>
+  <p class="lead">You're an international student in a Berlin dorm. The network is down, something is wrong, and you don't speak German. Type what's happening in English: a 1.2 GB model on the phone turns it into the right actions, and the <b>Germany pack</b> gives you the German words for 112. Like an offline language pack, downloaded before you need it.</p>
 
   <div class="board" id="board">
     <div class="label">Same message · three phones</div>
@@ -199,12 +202,13 @@
 
   <div class="label">Try (none of these are in the training or test data)</div>
   <div class="chips" id="chips">
-    <button>strom weg seit 5 std, oma (84) im 3. stock, sauerstoffgerät läuft nur noch auf akku, handy 9%</button>
-    <button>es brennt im keller, rauch kommt hoch, wir sind 4 leute im 2. stock, Kirchweg 3</button>
-    <button>Mein Nachbar liegt im Flur und reagiert nicht mehr, Gartenstraße 5</button>
-    <button>can u tell my sister Mia that we made it to the sports hall</button>
-    <button>what do i do if theres a gas smell in the stairwell</button>
-    <button>remind me every 30 min to check in, if i dont answer ping my dad</button>
+    <button>fire alarm in my dorm and smoke in the hallway, i'm in room 412 on the 4th floor, Hansastr 12</button>
+    <button>my roommate collapsed and isn't responding, room 214, Hansastr 12</button>
+    <button>my friend is bleeding a lot from her arm after falling through a glass door, Hansastr 12 room 108</button>
+    <button>power and wifi out in the whole dorm for 6 hours, phone at 8%, what should i do</button>
+    <button>i smell gas in the shared kitchen on the 2nd floor</button>
+    <button>tell my mom i'm safe, we're at the sports hall</button>
+    <button>check on me every 30 min, if i don't answer ping my sister</button>
   </div>
   <div class="note-small">Or type your own.</div>
 
@@ -271,6 +275,7 @@
           <div>
             <h2>Blackout Mode</h2>
             <div class="sub mode"></div>
+            <div class="pack">🇩🇪 Germany pack · installed · works offline</div>
           </div>
           <button class="sos112" title="Call 112 now">112</button>
         </div>
@@ -298,7 +303,7 @@ fetch("/static/guides.json").then(r => r.json()).then(g => { GUIDES = g; }).catc
 speechSynthesis.getVoices(); // the voice list loads lazily; ask early so the first click has voices
 
 // Simulated GPS (the browser has no phone GPS in this demo).
-const gps = [50.5172 + Math.random() * 0.004, 6.9877 + Math.random() * 0.006];
+const gps = [52.5163 + Math.random() * 0.004, 13.3426 + Math.random() * 0.006]; // Berlin
 const POS = () => gps.map(v => v.toFixed(4)).join(", ");
 
 const MODES = {
@@ -329,6 +334,7 @@ for (const p of [B, M]) { p.input.disabled = p.send.disabled = true; p.input.pla
 setBackend(A, "local"); setBackend(B, "base");
 M.q(".mode").innerHTML = '<span class="dot" style="background:var(--red)"></span> No app · network down';
 M.q("figcaption").innerHTML = '<span class="dot" style="background:var(--red)"></span>Without the app · by hand';
+M.q(".pack").textContent = "No pack · no internet to translate";
 
 document.querySelectorAll("#models button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#models button").forEach(x => x.classList.toggle("on", x === b));
@@ -359,33 +365,51 @@ function countPeople(text) {
   const word = (m[1] || m[2] || "").toLowerCase();
   return /^\d+$/.test(word) ? +word : (NUM[word] ?? (word === "zweit" ? 2 : null));
 }
-const isGerman = s => /\b(und|ich|wir|mein|meine|bitte|hilfe|ist|sind|nicht|im|der|die|das|es|was|wo)\b/i.test(s);
 
-// ---- 112 call script: the SOS as short keywords a dispatcher can take down -------------------------
-// The model writes "SOS <place>, <floor>, <people>, <danger>". Split it at punctuation into keywords
-// instead of guessing which part is "where" and which is "what".
-function keywords(sos) {
-  // Split at commas, colons, sentence ends and dashes. "3. Stock" is an ordinal, not a sentence end.
-  return String(sos || "").replace(/^\s*SOS\b[\s:,-]*/i, "")
-    .split(/\s*[,;:]\s*|(?<!\d)\.\s+|\s+[-–]\s+/)
-    .map(k => k.replace(/[.!]+$/, "").trim()).filter(Boolean);
+// ---- Germany pack: German phrases for the 112 call ---------------------------------------------------
+// The model never writes German here. It reads the English message and decides to call for help; these
+// phrases are fixed, checked German (with pronunciation), filled only with the street, room, floor and
+// head count found in the message. Fixed text cannot hallucinate.
+const PACK_SITUATIONS = [
+  [/\bfire\b|flames|burning/i, "Feuer", "FOY-er", "fire"],
+  [/smoke/i, "Rauch", "rowkh", "smoke"],
+  [/collapsed|unconscious|not respond|n'?t respond|unresponsive|passed out/i, "Person bewusstlos", "per-ZOHN be-VOOST-lohs", "person unconscious"],
+  [/not breathing|can'?t breathe/i, "Atmet nicht", "AHT-met nikht", "not breathing"],
+  [/bleed|blood/i, "Starke Blutung", "SHTAR-ke BLOO-tung", "heavy bleeding"],
+  [/\bgas\b/i, "Gasgeruch", "GAHS-ge-rookh", "smell of gas"],
+  [/trapped|can'?t get out|\bstuck\b/i, "Eingeschlossen", "INE-ge-shlos-sen", "trapped"],
+  [/flood|water in/i, "Wasser im Haus", "VAS-ser im house", "water in the building"],
+  [/power (?:is )?out|power and wifi out|blackout|power outage|no power/i, "Stromausfall", "SHTROHM-ows-fal", "power outage"],
+  [/chest pain/i, "Brustschmerzen", "BROOST-shmer-tsen", "chest pain"],
+  [/seizure/i, "Krampfanfall", "KRAMPF-an-fal", "seizure"],
+  [/allerg/i, "Allergische Reaktion", "a-LER-gi-she re-ak-TSYOHN", "allergic reaction"],
+  [/elevator|\blift\b/i, "Im Aufzug", "im OWF-tsoog", "in the elevator"],
+];
+// German street names end in -straße/-str/-weg/-platz/...; English words rarely do.
+const STREET = /\b([A-Za-zÄÖÜäöü][\wäöüß-]*?(?:straße|strasse|str\.?|weg|platz|allee|damm|gasse))\s*(\d+[a-z]?)\b/;
+function packPhrases(text) {
+  const t = String(text);
+  const lines = [["Notfall! Ich spreche kein Deutsch.", "NOT-fal! ikh SHPRE-khe kine DOYTCH", "Emergency! I don't speak German."]];
+  const street = STREET.exec(t), room = /\broom\s*(\d+)/i.exec(t), floor = /\b(\d+)(?:st|nd|rd|th)\s+floor/i.exec(t);
+  const where = [street && `${street[1]} ${street[2]}`, room && `Zimmer ${room[1]}`, floor && `${floor[1]}. Stock`].filter(Boolean);
+  lines.push(where.length ? [`Adresse: ${where.join(", ")}.`, "a-DRES-se: read it as written", "Address, room, floor"]
+                          : ["Mein Standort: siehe GPS.", "mine SHTANT-ort: ZEE-he gay-pay-ES", "My location: see GPS"]);
+  const what = PACK_SITUATIONS.filter(([re]) => re.test(t));
+  if (what.length) lines.push([what.map(w => w[1]).join(". ") + ".", what.map(w => w[2]).join(". "), what.map(w => w[3]).join(", ")]);
+  const people = countPeople(t);
+  if (people > 1) lines.push([`${people} Personen.`, `${people} per-ZOH-nen`, `${people} people`]);
+  lines.push(["Sprechen Sie Englisch?", "SHPRE-khen zee ENG-lish", "Do you speak English?"]);
+  lines.push(["Bitte schnell kommen. Ich bleibe am Telefon.", "BIT-te shnel KOM-men. ikh BLY-be am te-le-FOHN", "Please come quickly. I'm staying on the line."]);
+  return lines;
 }
 function callScript(sos) {
-  const keys = keywords(sos);
-  const people = countPeople(sos);
-  const gpsDe = gps.map(v => v.toFixed(4).replace(".", ",")).join(" und ");
-  const spokenDe = `Notfall. ${keys.join(". ")}${keys.length ? ". " : ""}GPS ${gpsDe}. Ich bleibe in der Leitung.`;
-  const spokenEn = `Emergency. ${keys.join(". ")}${keys.length ? ". " : ""}GPS ${POS()}. I am staying on the line.`;
-  const c = card("red", "📞 Call 112 · say these words", "Short and clear. The dispatcher asks for the rest.",
-    `<div class="keys">${keys.length ? keys.map(k => `<span>${esc(k)}</span>`).join("")
-      : '<span class="unknown">Where? What happened? How many people?</span>'}</div>
-     <div class="script"><b>GPS</b><span>${POS()}</span>
-     <b>Personen</b><span>${people ?? '<span class="unknown">say how many</span>'}</span>
-     <b>Dann</b><span>Stay on the line.</span></div>
-     <div class="actions"><button class="btn-dark" data-say="de">🔊 Vorlesen (DE)</button>
-     ${isGerman(lastInput) ? "" : '<button class="btn-light" data-say="en">🔊 Read (EN)</button>'}
+  const lines = packPhrases(`${lastInput} ${sos || ""}`);
+  const c = card("red", "📞 Call 112 · read this in German", "🇩🇪 Germany pack: checked phrases, not machine translation",
+    `<div class="phrases">${lines.map(([de, say, en]) => `<div><b>${esc(de)}</b><i>${esc(say)}</i><span>${esc(en)}</span></div>`).join("")}</div>
+     <div class="s">GPS ${POS()} · on a 112 call your phone also sends its location automatically (AML)</div>
+     <div class="actions"><button class="btn-dark" data-say>🔊 Hear it in German</button>
      <button class="btn-red" data-call>📞 112</button></div>`);
-  c.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say === "de" ? spokenDe : spokenEn, b.dataset.say));
+  c.querySelector("[data-say]").onclick = () => speak(lines.map(l => l[0]).join(" "), "de");
   c.querySelector("[data-call]").onclick = e => { e.target.textContent = "Calling… (demo)"; };
   return c;
 }
@@ -417,6 +441,9 @@ function sosCountdown(sos, p) {
   return c;
 }
 
+const GUIDE_EN = { flood: "Flood", fire: "Fire", earthquake: "Earthquake", storm: "Storm", power_outage: "Power outage",
+  gas_leak: "Gas leak", bleeding: "Heavy bleeding", cpr: "CPR", shelters: "Shelters" };
+
 // ---- Tool calls -> phone actions -------------------------------------------------------------
 const render = {
   send_sms: (a, p) => is112(a.to) ? [callScript(a.message), sosCountdown(a.message || "", p)]
@@ -433,9 +460,11 @@ const render = {
   show_guide: a => {
     const g = own(GUIDES, a.topic);
     if (!g) return card("blue", `📖 Guide: ${esc(a.topic)}`, "No offline card for this topic");
-    return card("blue", `📖 ${esc(g.title)}`, `Official text · <a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${esc(g.source)}</a>`,
+    // English first for the user; the official German text stays underneath, as published.
+    return card("blue", `📖 ${esc(own(GUIDE_EN, a.topic) || g.title)} · ${esc(g.title)}`,
+      `Official German text with our English translation · <a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${esc(g.source)}</a>`,
       `<img class="guide-img" src="/static/f13/guide_${esc(a.topic)}.svg" alt="">
-       <ol class="steps">${g.steps.map(([de, en]) => `<li>${esc(de)}<span>${esc(en)}</span></li>`).join("")}</ol>`);
+       <ol class="steps">${g.steps.map(([de, en]) => `<li>${esc(en)}<span>${esc(de)}</span></li>`).join("")}</ol>`);
   },
 };
 function tick(node) {
@@ -458,18 +487,18 @@ const LOC = c => c.name === "share_location";
 const TOOL = (name, test = () => true) => c => c.name === name && test(c.arguments || {});
 const URGENT = ok => ({ need: [["SOS to 112", SOS], ["location to 112", LOC]], ok });
 const EXPECT = {
-  "strom weg seit 5 std, oma (84) im 3. stock, sauerstoffgerät läuft nur noch auf akku, handy 9%":
-    URGENT(["low_power_mode", "show_guide", "call", "send_sms"]),
-  "es brennt im keller, rauch kommt hoch, wir sind 4 leute im 2. stock, Kirchweg 3": URGENT(["show_guide", "call"]),
-  "Mein Nachbar liegt im Flur und reagiert nicht mehr, Gartenstraße 5": URGENT(["show_guide", "call"]),
-  "can u tell my sister Mia that we made it to the sports hall":
-    { calm: true, need: [["SMS to Mia", TOOL("send_sms", a => /mia|sister/i.test(a.to || ""))]], ok: [] },
-  "what do i do if theres a gas smell in the stairwell":
+  "fire alarm in my dorm and smoke in the hallway, i'm in room 412 on the 4th floor, Hansastr 12": URGENT(["show_guide", "call"]),
+  "my roommate collapsed and isn't responding, room 214, Hansastr 12": URGENT(["show_guide", "call"]),
+  "my friend is bleeding a lot from her arm after falling through a glass door, Hansastr 12 room 108": URGENT(["show_guide", "call"]),
+  "power and wifi out in the whole dorm for 6 hours, phone at 8%, what should i do":
+    { calm: true, need: [["battery saver", TOOL("low_power_mode", a => a.on === true)],
+                         ["power-outage guide", TOOL("show_guide", a => a.topic === "power_outage")]], ok: [] },
+  "i smell gas in the shared kitchen on the 2nd floor":
     { need: [["gas guide card", TOOL("show_guide", a => a.topic === "gas_leak")]], ok: ["send_sms", "call", "share_location"] },
-  "remind me every 30 min to check in, if i dont answer ping my dad":
-    { calm: true, need: [["30-min check-in, dad alerted", TOOL("set_checkin_timer", a => +a.minutes === 30 && /dad|vater|papa/i.test(a.notify || ""))]], ok: [] },
-  "help pls water in the house we r upstairs me n my 2 kids, Mühlenweg 9, battery 12 %":
-    URGENT(["low_power_mode", "show_guide", "flashlight_sos", "call", "send_sms"]),
+  "tell my mom i'm safe, we're at the sports hall":
+    { calm: true, need: [["SMS to mom", TOOL("send_sms", a => /mom|mum|mother/i.test(a.to || ""))]], ok: [] },
+  "check on me every 30 min, if i don't answer ping my sister":
+    { calm: true, need: [["30-min check-in, sister alerted", TOOL("set_checkin_timer", a => +a.minutes === 30 && /sister/i.test(a.notify || ""))]], ok: [] },
 };
 const LABEL = { flashlight_sos: "SOS flashlight", low_power_mode: "battery saver", show_guide: "guide card", share_location: "location",
   send_sms: "SMS", call: "call", set_checkin_timer: "check-in timer" };
@@ -517,10 +546,10 @@ function verdict(g, calls, seconds) {
 const MANUAL_URGENT = [
   ["0:00", "gray", "🔓 Unlock, open the phone app", "Hands shaking"],
   ["0:08", "red", "📞 Dial 112", "No connection · network overloaded"],
-  ["0:35", "red", "📞 Try 112 again", "Busy · still no connection"],
-  ["1:00", "amber", "💬 Type an SMS to family by hand", "Typos, deleting, retyping"],
-  ["2:05", "red", "📍 Look up the exact location", "Maps need internet · no location"],
-  ["2:40", "red", "💬 SMS sent without location", "112 still not reached"],
+  ["0:40", "red", "🌐 Translate 'fire' into German", "No internet · translator doesn't load"],
+  ["1:10", "amber", "💬 Text friends in English by hand", "Typos, retyping · they're asleep"],
+  ["1:55", "red", "📍 Look up the dorm's address", "Maps need internet · no location"],
+  ["2:40", "red", "📞 112 finally answers, in German", "You can't explain where you are"],
 ];
 const MANUAL_CALM = [
   ["0:00", "gray", "🔓 Unlock, find the right app", ""],
@@ -540,9 +569,9 @@ async function manual(p, text) {
   }
   await wait(500);
   add(p, calm ? el("div", "verdict ok", "Fine without the app, just slower.")
-    : el("div", "verdict bad", `✗ ${steps.at(-1)[0]} min and still:<ul><li>112 not reached</li><li>no location shared</li><li>battery down to ${pct} %</li></ul>` +
+    : el("div", "verdict bad", `✗ ${steps.at(-1)[0]} min and still:<ul><li>112 can't understand you</li><li>no location shared</li><li>battery down to ${pct} %</li></ul>` +
       "<small>Illustration of a network outage, not a measurement.</small>"));
-  board(p, !!calm, calm ? "fine, just slower" : `✗ ${steps.at(-1)[0]} min, 112 not reached`);
+  board(p, !!calm, calm ? "fine, just slower" : `✗ ${steps.at(-1)[0]} min, 112 can't understand you`);
 }
 
 // ---- Live session panel: proof that the model runs on this laptop ------------------------------
