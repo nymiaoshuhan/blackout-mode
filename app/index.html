@@ -55,13 +55,27 @@
   .scores tr.ours i { background: var(--green); }
   .scores tr.base td { color: #6b7080; }
 
-  /* Phones: one by default, two side by side in compare mode */
+  /* Phones: one by default; in compare mode three lanes: by hand, untrained, fine-tuned */
   .devices { display: flex; gap: 28px; align-items: flex-start; }
   .device { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  .device.b { display: none; }
-  body.compare .device.b { display: flex; }
+  .device.m { order: 0; } .device.b { order: 1; } .device.a { order: 2; }
+  .device.m, .device.b { display: none; }
+  body.compare { gap: 32px; }
+  body.compare .devices { gap: 18px; }
+  body.compare .device.m, body.compare .device.b { display: flex; }
+  body.compare .phone { width: 340px; height: 740px; }
   .device figcaption { display: none; font-size: 13px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
   body.compare .device figcaption { display: flex; align-items: center; gap: 8px; }
+
+  /* Grading marks under each action, and the verdict at the end of a lane */
+  .grade { font-size: 11.5px; font-weight: 650; margin: -6px 0 0 8px; }
+  .grade.ok { color: #4cc38a; } .grade.extra { color: var(--amber); } .grade.bad { color: var(--red); }
+  .verdict { border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 600; animation: pop .3s ease both; }
+  .verdict.ok { background: rgba(48,164,108,.16); border: 1px solid var(--green); color: #7ee2b0; }
+  .verdict.bad { background: rgba(229,72,77,.14); border: 1px solid var(--red); color: #ff9a9d; }
+  .verdict ul { margin: 4px 0 0; padding-left: 18px; font-weight: 500; }
+  .verdict small { display: block; font-weight: 500; color: var(--s-sub); margin-top: 4px; }
+  .card .when { color: var(--s-sub); font-variant-numeric: tabular-nums; font-weight: 500; margin-right: 6px; }
 
   /* Phone */
   .phone { width: 390px; height: 800px; border-radius: 54px; background: #000; padding: 12px; position: relative;
@@ -141,11 +155,12 @@
   <div class="models" id="models">
     <button data-b="local" class="on"><span><span class="dot" style="background:var(--green)"></span>Fine-tuned 2B · on device</span><small>1.2 GB</small></button>
     <button data-b="base"><span><span class="dot" style="background:#6b7080"></span>Untrained 2B · on device</span><small>before training</small></button>
-    <button data-b="compare"><span><span class="dot" style="background:var(--blue)"></span>Both · side by side</span><small>same message</small></button>
+    <button data-b="compare"><span><span class="dot" style="background:var(--blue)"></span>All three · same message</span><small>by hand · untrained · fine-tuned</small></button>
   </div>
 
   <div class="label">Try (none of these are in the training or test data)</div>
   <div class="chips" id="chips">
+    <button>strom weg seit 5 std, oma (84) im 3. stock, sauerstoffgerät läuft nur noch auf akku, handy 9%</button>
     <button>es brennt im keller, rauch kommt hoch, wir sind 4 leute im 2. stock, Kirchweg 3</button>
     <button>Mein Nachbar liegt im Flur und reagiert nicht mehr, Gartenstraße 5</button>
     <button>can u tell my sister Mia that we made it to the sports hall</button>
@@ -166,16 +181,25 @@
     <div class="row"><span>Sent to the internet</span><b class="ok">0 bytes</b></div>
   </div>
 
-  <div class="label">Trained on</div>
+  <div class="label">How it's built</div>
   <div class="live">
     <div class="row"><span>Seed</span><b>20 hand-written examples</b></div>
-    <div class="row"><span>Teacher</span><b>GLM-5.3 wrote 1,013 rows</b></div>
-    <div class="row"><span>Mix</span><b>life-threatening 3 : urgent 3 : calm 2</b></div>
+    <div class="row"><span>Teacher</span><b>GLM-5.3 wrote 1,013 rows (distil labs)</b></div>
+    <div class="row"><span>Mix</span><b>life-threatening 4 : urgent 3 : calm 2</b></div>
     <div class="row"><span>Languages</span><b>English 2 : German 1</b></div>
     <div class="row"><span>Student</span><b>Qwen3.5-2B · LoRA · 3 epochs</b></div>
+    <div class="row"><span>Runs on</span><b>llama.cpp · Q4_K_M GGUF · this laptop</b></div>
     <div class="row"><span>Tools</span><b>7, several per message</b></div>
   </div>
-  <div class="note-small">A validator kept about 90 % of the teacher's rows. All data is synthetic; no real emergency messages yet.</div>
+  <div class="note-small">A validator kept about 90 % of the teacher's rows. The training data is all synthetic.</div>
+
+  <div class="label">Tested on real messages · preliminary</div>
+  <div class="live">
+    <div class="row"><span>Data</span><b>30 real crisis SMS, personal data removed</b></div>
+    <div class="row"><span>Real SOS caught</span><b class="ok">2 of 2</b></div>
+    <div class="row"><span>False SOS</span><b class="warn">5 of 28</b></div>
+  </div>
+  <div class="note-small">Disaster Response Messages, test only, never trained on. The model never declines to act: it was not trained on messages that need nothing.</div>
 
   <div class="label">Accuracy on 182 unseen emergency messages · same judge</div>
   <table class="scores">
@@ -255,13 +279,14 @@ function setBackend(p, b) {
   p.q("figcaption").innerHTML = `<span class="dot" style="background:${color}"></span>${caption}`;
 }
 const devA = document.querySelector(".device");
-const devB = devA.cloneNode(true);
-devB.classList.replace("a", "b");
-devA.after(devB);
-const A = makePhone(devA), B = makePhone(devB);
-B.input.disabled = B.send.disabled = true;
-B.input.placeholder = "Same message as the other phone";
+const devB = devA.cloneNode(true), devM = devA.cloneNode(true);
+devB.classList.replace("a", "b"); devM.classList.replace("a", "m");
+devA.after(devB, devM);
+const A = makePhone(devA), B = makePhone(devB), M = makePhone(devM);
+for (const p of [B, M]) { p.input.disabled = p.send.disabled = true; p.input.placeholder = "Same message as the other phones"; }
 setBackend(A, "local"); setBackend(B, "base");
+M.q(".mode").innerHTML = '<span class="dot" style="background:var(--red)"></span> No app · network down';
+M.q("figcaption").innerHTML = '<span class="dot" style="background:var(--red)"></span>Without the app · by hand';
 
 document.querySelectorAll("#models button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#models button").forEach(x => x.classList.toggle("on", x === b));
@@ -392,6 +417,87 @@ function setBattery(p, text) {
   p.q(".battery").classList.toggle("low", pct <= 20);
 }
 
+// ---- Grading: what each demo chip needs, checked against the model's actions -------------------
+// Only the chips have expected answers. Typed messages get the generic check for invented numbers.
+const SOS = c => (c.name === "send_sms" || c.name === "call") && is112(c.arguments?.to);
+const LOC = c => c.name === "share_location";
+const TOOL = (name, test = () => true) => c => c.name === name && test(c.arguments || {});
+const URGENT = ok => ({ need: [["SOS to 112", SOS], ["location to 112", LOC]], ok });
+const EXPECT = {
+  "strom weg seit 5 std, oma (84) im 3. stock, sauerstoffgerät läuft nur noch auf akku, handy 9%":
+    URGENT(["low_power_mode", "show_guide", "call", "send_sms"]),
+  "es brennt im keller, rauch kommt hoch, wir sind 4 leute im 2. stock, Kirchweg 3": URGENT(["show_guide", "call"]),
+  "Mein Nachbar liegt im Flur und reagiert nicht mehr, Gartenstraße 5": URGENT(["show_guide", "call"]),
+  "can u tell my sister Mia that we made it to the sports hall":
+    { calm: true, need: [["SMS to Mia", TOOL("send_sms", a => /mia|sister/i.test(a.to || ""))]], ok: [] },
+  "what do i do if theres a gas smell in the stairwell":
+    { need: [["gas guide card", TOOL("show_guide", a => a.topic === "gas_leak")]], ok: ["send_sms", "call", "share_location"] },
+  "remind me every 30 min to check in, if i dont answer ping my dad":
+    { calm: true, need: [["30-min check-in, dad alerted", TOOL("set_checkin_timer", a => +a.minutes === 30 && /dad|vater|papa/i.test(a.notify || ""))]], ok: [] },
+  "help pls water in the house we r upstairs me n my 2 kids, Mühlenweg 9, battery 12 %":
+    URGENT(["low_power_mode", "show_guide", "flashlight_sos", "call", "send_sms"]),
+};
+const LABEL = { flashlight_sos: "SOS flashlight", low_power_mode: "battery saver", show_guide: "guide card", share_location: "location",
+  send_sms: "SMS", call: "call", set_checkin_timer: "check-in timer" };
+// Numbers in an SMS that the user never wrote (head counts, ages, floors) are invented facts.
+// "1" is allowed: "my neighbour" is one person. "112" is the number itself.
+function invented(text, message) {
+  const said = new Set(String(text).match(/\d+/g) || []);
+  return [...new Set(String(message || "").match(/\d+/g) || [])].filter(n => n !== "112" && n !== "1" && !said.has(n));
+}
+function grade(text, calls) {
+  const e = EXPECT[text];
+  const marks = calls.map(c => {
+    const nums = c.name === "send_sms" ? invented(text, c.arguments?.message) : [];
+    if (nums.length) return ["bad", `✗ invented: ${nums.join(", ")} (not in the message)`];
+    if (!e) return null;
+    if (e.calm && SOS(c)) return ["bad", "✗ false SOS: nobody is in danger"];
+    if (e.need.some(([, f]) => f(c))) return ["ok", "✓ needed"];
+    if (e.ok.includes(c.name)) return ["ok", "✓ fits"];
+    return ["extra", `! ${LABEL[c.name] || c.name} not needed`];
+  });
+  const missing = e ? e.need.filter(([, f]) => !calls.some(f)).map(([label]) => label) : [];
+  return { marks, missing, known: !!e };
+}
+function verdict(g, calls, seconds) {
+  const bad = g.marks.filter(m => m && m[0] !== "ok").map(m => m[1].replace(/^[✗!]\s*/, ""));
+  const problems = [...g.missing.map(m => `missed: ${m}`), ...bad];
+  if (!g.known && !problems.length) return null;
+  if (!problems.length) return el("div", "verdict ok", `✓ All correct · ${calls.length} action${calls.length === 1 ? "" : "s"} in ${seconds.toFixed(1)} s`);
+  return el("div", "verdict bad", `✗ ${problems.length} problem${problems.length === 1 ? "" : "s"}<ul>${problems.map(p => `<li>${esc(p)}</li>`).join("")}</ul>`);
+}
+
+// ---- Lane without the app: what a person does by hand when the network is overloaded -----------
+// A scripted illustration (labelled as such on screen), not a measurement. No model is involved.
+const MANUAL_URGENT = [
+  ["0:00", "gray", "🔓 Unlock, open the phone app", "Hands shaking"],
+  ["0:08", "red", "📞 Dial 112", "No connection · network overloaded"],
+  ["0:35", "red", "📞 Try 112 again", "Busy · still no connection"],
+  ["1:00", "amber", "💬 Type an SMS to family by hand", "Typos, deleting, retyping"],
+  ["2:05", "red", "📍 Look up the exact location", "Maps need internet · no location"],
+  ["2:40", "red", "💬 SMS sent without location", "112 still not reached"],
+];
+const MANUAL_CALM = [
+  ["0:00", "gray", "🔓 Unlock, find the right app", ""],
+  ["0:40", "amber", "⌨️ Type it by hand", "Works, but costs time and battery"],
+];
+async function manual(p, text) {
+  setBattery(p, text);
+  add(p, el("div", "bubble", esc(text)));
+  const calm = EXPECT[text]?.calm;
+  const steps = calm ? MANUAL_CALM : MANUAL_URGENT;
+  let pct = +(/(\d{1,3})\s*%/.exec(text)?.[1] ?? 64);
+  for (const [when, color, title, sub] of steps) {
+    await wait(850);
+    add(p, card(color, `<span class="when">+${when}</span>${title}`, sub));
+    if (!calm && pct > 2) { pct -= 1; setBattery(p, `${pct}%`); }
+  }
+  await wait(500);
+  add(p, calm ? el("div", "verdict ok", "Fine without the app, just slower.")
+    : el("div", "verdict bad", `✗ ${steps.at(-1)[0]} min and still:<ul><li>112 not reached</li><li>no location shared</li><li>battery down to ${pct} %</li></ul>` +
+      "<small>Illustration of a network outage, not a measurement.</small>"));
+}
+
 // ---- Live session panel: proof that the model runs on this laptop ------------------------------
 const GB = b => b ? (b / 1e9).toFixed(2) + " GB" : "";
 let SENT = 0, ACTED = 0; // counted on this page, so an empty chat shows 0
@@ -416,7 +522,8 @@ async function submit() {
   const text = A.input.value.trim();
   if (!text) return;
   lastInput = text; A.input.value = ""; A.send.disabled = true;
-  try { await Promise.all((mode === "compare" ? [A, B] : [A]).map(p => run(p, text))); }
+  const lanes = mode === "compare" ? [manual(M, text), run(B, text), run(A, text)] : [run(A, text)];
+  try { await Promise.all(lanes); }
   finally { A.send.disabled = false; A.input.focus(); }
 }
 async function run(p, text) {
@@ -433,13 +540,17 @@ async function run(p, text) {
     if (p === A) $("li-last").innerHTML = `<span class="big" style="color:var(--text);font-size:20px">${(data.ms / 1000).toFixed(2)} s</span>` +
       (t.generated_tokens ? `<br>${t.generated_tokens} tokens at ${Math.round(t.tokens_per_s)} tok/s · ${t.cached_tokens ?? 0}/${(t.prompt_tokens ?? 0) + (t.cached_tokens ?? 0)} prompt tokens cached` : "");
     refreshInfo();
-    if (!data.calls.length) add(p, el("div", "note", data.text ? `Model wrote text instead of acting: “${esc(data.text.slice(0, 160))}”` : "No action taken."));
+    if (!data.calls.length) add(p, el("div", "note", data.text ? `No action · model replied: “${esc(data.text.slice(0, 160))}”` : "No action taken."));
     if (data.skipped) add(p, el("div", "note", `${data.skipped} malformed action skipped.`));
+    const g = grade(text, data.calls);
     for (const [i, call] of data.calls.entries()) {
       if (i) await wait(300);
       const out = (render[call.name] || (a => card("gray", esc(call.name), esc(JSON.stringify(a)))))(call.arguments || {}, p);
       [].concat(out).forEach(n => add(p, n));
+      if (g.marks[i]) add(p, el("div", `grade ${g.marks[i][0]}`, esc(g.marks[i][1])));
     }
+    const v = verdict(g, data.calls, data.ms / 1000);
+    if (v) { await wait(300); add(p, v); }
   } catch (err) {
     pending.remove();
     add(p, el("div", "note err", `⚠ ${esc(err.message)}`));
