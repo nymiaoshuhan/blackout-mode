@@ -1,0 +1,8 @@
+model,runs,llm_as_a_judge
+"Qwen3-0.6B, base",untrained,0.270
+"Qwen3.5-2B, base",untrained,0.383
+GPT-6.2 Sol,cloud API,0.600
+"Qwen3-0.6B, fine-tuned",on laptop,0.787
+Gemini 3.8 Flash,cloud API,0.835
+GLM-5.3 (teacher),cloud API,0.891
+"Qwen3.5-2B, fine-tuned","1.2 GB, on laptop, offline",0.904

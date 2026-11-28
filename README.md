@@ -54,7 +54,9 @@ All judge scores below are evaluated on the same 182 held-out messages (230 scor
 | GLM-5.3 (teacher) | cloud API | 0.891 |
 | **Qwen3.5-2B, fine-tuned** | **1.2 GB, on laptop, offline** | **0.904** |
 
-Rule-based exact first-turn tool-call check (`check_local.py`, TODO: publish with the test set in `eval/`) on the same 182 held-out messages:
+To check these numbers, see [eval/](eval/). It holds the 182 test rows, the exact prompt and judge settings, every model's judged answers per row, and `score_predictions.py`, which recomputes each judge score above. The two untrained scores (0.383, 0.270) come from the distil labs training reports, where the platform evaluates the base model; no per-row file exists for them.
+
+Rule-based exact first-turn tool-call check ([eval/check_local.py](eval/check_local.py)) on the same 182 held-out messages:
 
 | Model | Exact match | Missed SOS | False SOS | Median latency |
 |---|---|---|---|---|
@@ -167,6 +169,7 @@ npm run render   # renders out/blackout-mode.mp4
 - `app/` — Local Python demo server (`server.py`) and phone web UI.
 - `blackout-mode/` — Task prompt, 7 tool schemas (`job_description.json`), and distil labs training config (`config.yaml`).
 - `charts/` — Evaluation scores (`scores.csv`).
+- `eval/` — Held-out test set, per-row predictions of every model, and the scripts that recompute the scores.
 - `tools/` — Helper scripts: F13 asset generation (`f13_assets.py`), Gemini jury-style frame review (`gemini_review.py`) and Gemini doc drafting (`gemini_draft.py`).
 - `video/` — Remotion project for the 2-minute demo video.
 - `SOURCES.md` — Official sources for power-outage and mobile-network claims.

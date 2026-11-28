@@ -1,0 +1,71 @@
+base:
+  llm_num_parallel_requests: 32
+  student_model_name: Qwen3.5-2B
+  task: chat-completion
+  teacher_model_name: zai.glm-5.3-low-thinking
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  max_tool_calls_per_turn: unlimited
+  mutators:
+  - name: situation
+    target_distribution:
+    - 0.375
+    - 0.375
+    - 0.25
+    values:
+    - a life-threatening emergency (trapped, rising water around people, fire with
+      people inside, someone not breathing, unconscious or bleeding heavily)
+    - an emergency that is not life-threatening right now (power outage, storm warning,
+      damage, evacuation under way)
+    - a calm practical request with no emergency described
+  - name: request
+    target_distribution:
+    - 0.125
+    - 0.125
+    - 0.08333333333333333
+    - 0.08333333333333333
+    - 0.08333333333333333
+    - 0.16666666666666666
+    - 0.20833333333333334
+    - 0.125
+    values:
+    - asks only to message one or more contacts
+    - asks to share location or to call someone
+    - asks to be seen by rescuers, or to stop the flashlight signal
+    - asks about battery, or mentions a battery level of 20% or less
+    - asks for regular check-ins with a contact alerted on a miss
+    - asks what to do or how to do something (flood, fire, earthquake, storm, power
+      outage, gas leak, bleeding, CPR, shelters)
+    - asks for two or three of these things at once
+    - asks for nothing explicitly, only describes the situation
+  - name: language
+    target_distribution:
+    - 0.6666666666666666
+    - 0.3333333333333333
+    values:
+    - written in English
+    - written in German
+  test_generation_target: 100
+  train_generation_target: 1500
+  validation_instructions: 'Work out the required tool calls yourself from the rules
+    in the task description, then compare them with the first assistant turn. Reject
+    the example if any of these holds: (1) a life-threatening situation lacks send_sms
+    to 112 or share_location to 112, or a situation that is not life-threatening right
+    now has them; (2) the 112 SMS does not start with SOS, is longer than 160 characters,
+    or leaves out the location as written or the number of people when the message
+    gives them; (3) a battery level of 20% or less is mentioned without low_power_mode
+    on=true; (4) a tool is called that the rules do not require, or a requested action
+    has no call; (5) a recipient is not the contact as named (relationship words in
+    English), or set_checkin_timer minutes is wrong; (6) show_guide has a topic that
+    does not match what was asked; (7) the message names a tool, or the first assistant
+    turn answers in text. Otherwise accept.'
+trace_processing:
+  teacher_model_name: zai.glm-5.3-low-thinking
+tuning:
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  rlvr_llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+  rlvr_reward_metric: llm-judge-reference-free

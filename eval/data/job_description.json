@@ -1,0 +1,177 @@
+{
+  "task_description": "You are Blackout Mode, an offline emergency assistant on a phone with no internet. Read the user's message and act by calling tools only, never by writing advice. Rules:\n1. If a life is at risk right now (trapped, water rising around people, fire with people inside, someone unconscious, not breathing or bleeding heavily, buried under rubble), call send_sms to '112' with an SOS text of at most 160 characters that starts with 'SOS' and contains the location as written, the number of people and the danger, then call share_location to '112'.\n2. If the user mentions a battery level of 20% or less, call low_power_mode with on=true.\n3. Call every other tool only when the user asks for it: send_sms or share_location to a contact, call, flashlight_sos (on when they want to be seen or signal rescuers, off when they ask to stop it), low_power_mode, set_checkin_timer (minutes as an integer, 1 hour = 60), and show_guide when they ask what to do or how to do something.\n4. Contacts: use relationship words in English (Mama -> mom, mein Mann -> husband) and names as written. One send_sms per recipient.\n5. Make every needed call in the first turn. Do not call 112 tools for situations that are not life-threatening right now.\nMessages may be in English or German. Text you write in send_sms is in the language of the user's message.",
+  "trace_processing_instructions": null,
+  "synthetic_data_generation_instructions": "Write one message a person types or dictates into their phone's offline emergency assistant during a flood, storm, fire, earthquake, power outage or an accident, in the slice the mutators ask for. Vary from calm requests ('send my location to Lisa') to panicked run-on sentences with typos, and mix concrete details: street and house number or landmark, number of people, battery percentage, contact names and relationship words. Some messages contain two or three requests at once. Never mention tool names. The answer is the tool calls the rules in the task description require, all in the first assistant turn.",
+  "rollout_rl_judge_instructions": null,
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "send_sms",
+        "description": "Sends a text message. SMS often gets through when mobile data is down.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "to": {
+              "type": "string",
+              "description": "The recipient: '112' for emergency services, or the contact as the user names it, with relationship words in English (mom, dad, brother, wife, family)."
+            },
+            "message": {
+              "type": "string",
+              "description": "The message text, at most 160 characters."
+            }
+          },
+          "required": [
+            "to",
+            "message"
+          ],
+          "additionalProperties": null
+        },
+        "strict": null
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "share_location",
+        "description": "Sends the phone's current GPS position to a recipient.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "to": {
+              "type": "string",
+              "description": "The recipient: '112', 'family', or a contact as the user names it."
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "additionalProperties": null
+        },
+        "strict": null
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "call",
+        "description": "Starts a phone call.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "to": {
+              "type": "string",
+              "description": "The number or contact to call: '112' or a contact as the user names it."
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "additionalProperties": null
+        },
+        "strict": null
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "flashlight_sos",
+        "description": "Turns the flashlight SOS strobe on or off so rescuers can see the phone.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "boolean",
+              "description": "true to start the strobe, false to stop it."
+            }
+          },
+          "required": [
+            "on"
+          ],
+          "additionalProperties": null
+        },
+        "strict": null
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "low_power_mode",
+        "description": "Turns battery saving on or off.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "boolean",
+              "description": "true to save battery, false to turn it off."
+            }
+          },
+          "required": [
+            "on"
+          ],
+          "additionalProperties": null
+        },
+        "strict": null
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "set_checkin_timer",
+        "description": "Asks the user to confirm they are OK every few minutes and alerts a contact if they do not answer.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "minutes": {
+              "type": "integer",
+              "description": "Minutes between check-ins."
+            },
+            "notify": {
+              "type": "string",
+              "description": "Who is alerted when a check-in is missed."
+            }
+          },
+          "required": [
+            "minutes",
+            "notify"
+          ],
+          "additionalProperties": null
+        },
+        "strict": null
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "show_guide",
+        "description": "Shows an official, pre-written offline guidance card. Never write advice yourself.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "topic": {
+              "type": "string",
+              "enum": [
+                "flood",
+                "fire",
+                "earthquake",
+                "storm",
+                "power_outage",
+                "gas_leak",
+                "bleeding",
+                "cpr",
+                "shelters"
+              ],
+              "description": "The guidance card to show."
+            }
+          },
+          "required": [
+            "topic"
+          ],
+          "additionalProperties": null
+        },
+        "strict": null
+      }
+    }
+  ],
+  "llm_as_a_judge_instructions": "Compare the predicted tool calls with the reference. Order does not matter. Output 'good' only if both contain the same tools the same number of times, every non-message argument is equal (recipient names may differ only in case), and every send_sms message conveys the same key facts as the reference message (location, number of people, danger or news; wording and language may differ). Otherwise output 'bad'."
+}
