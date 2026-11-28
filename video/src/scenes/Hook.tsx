@@ -14,10 +14,10 @@ export const Hook: React.FC = () => {
       {/* F13 drew the boat on white: darken it into the scene so the white does not glare. */}
       <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(13,14,18,.97) 0%, rgba(13,14,18,.88) 45%, rgba(13,14,18,.55) 100%)" }} />
       <AbsoluteFill style={{ justifyContent: "center", padding: "0 140px", gap: 26 }}>
-        <Appear at={0.3}><div style={{ fontSize: 40, color: COLORS.muted }}>Ahr Valley, July 2021</div></Appear>
-        <Appear at={1.4}><div style={{ fontSize: 88, fontWeight: 800, lineHeight: 1.05, maxWidth: 1100 }}>Mobile data collapsed. Calls barely got through.</div></Appear>
-        <Appear at={4}><div style={{ fontSize: 88, fontWeight: 800, lineHeight: 1.05, maxWidth: 1100, color: COLORS.red }}>People in panic still needed help.</div></Appear>
-        <Appear at={7.5}><div style={{ fontSize: 40, color: COLORS.text, maxWidth: 1050, lineHeight: 1.35 }}>No internet to look anything up. Patchy signal. Dying batteries. Seconds to say the right thing.</div></Appear>
+        <Appear at={0.3}><div style={{ fontSize: 40, color: COLORS.muted }}>Berlin, January 2026</div></Appear>
+        <Appear at={1.4}><div style={{ fontSize: 84, fontWeight: 800, lineHeight: 1.05, maxWidth: 1150 }}>50,000 households. Up to 5 days without power.</div></Appear>
+        <Appear at={4}><div style={{ fontSize: 84, fontWeight: 800, lineHeight: 1.05, maxWidth: 1150, color: COLORS.red }}>Cell sites run about 30 minutes on battery.</div></Appear>
+        <Appear at={7.5}><div style={{ fontSize: 38, color: COLORS.text, maxWidth: 1100, lineHeight: 1.35 }}>Berlin in September 2025: 60 hours. The Ahr valley in 2021: 130 cell sites down, 112 overloaded. The phone outlasts the network.</div></Appear>
       </AbsoluteFill>
     </SceneFade>
   );

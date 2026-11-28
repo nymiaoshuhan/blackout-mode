@@ -40,6 +40,11 @@
   .live b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
   .live b.ok { color: #4cc38a; } .live b.warn { color: var(--amber); } .live b.bad { color: var(--red); }
   .live b.big { font-size: 20px; }
+  .facts { display: flex; flex-direction: column; gap: 8px; }
+  .fact { padding: 10px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--red); font-size: 12.5px; }
+  .fact b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+  .fact strong { color: var(--text); }
+  .takeaway { margin-top: 10px; font-size: 13.5px; font-weight: 600; }
   .stat { margin-top: 22px; padding: 14px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); min-height: 76px; }
   .stat b { display: block; font-size: 30px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .stat span { color: var(--muted); font-size: 13px; }
@@ -151,6 +156,16 @@
   <h1>Blackout Mode</h1>
   <p class="lead">An emergency assistant built on a phone-sized 1.2 GB model that needs no internet, shown here running on this laptop. One message in, the right actions out. It never writes advice: guide cards are official BBK and Red Cross text.</p>
 
+  <div class="label">Why it matters · real events</div>
+  <div class="facts">
+    <div class="fact"><b>Berlin · January 2026</b>Arson on a cable bridge: <strong>50,000 households without power for up to 5 days</strong>. The mobile network went down with the power. Fire brigade and THW staffed emergency call points in the street.</div>
+    <div class="fact"><b>Berlin · September 2025</b>About <strong>50,000 customers, 60 hours</strong>: the longest outage in Berlin since the war, until January.</div>
+    <div class="fact"><b>Ahr valley · July 2021</b><strong>About 130 Telekom cell sites down.</strong> The 112 control centre was overloaded despite full staffing, and people dialled 112 in vain.</div>
+    <div class="fact"><b>Germany · today</b>There is <strong>no legal minimum for backup power</strong> at cell sites. Batteries usually last about 30 minutes.</div>
+  </div>
+  <div class="takeaway">The network dies in minutes. The phone lasts for hours. Blackout Mode works in those hours.</div>
+  <div class="note-small">Sources: berlin.de, THW, Berlin Senate (written question 19/23917), Berlin expert commission report (2026), Telekom, Die Rheinpfalz, German Bundestag research service. Full list in SOURCES.md.</div>
+
   <div class="label">Model</div>
   <div class="models" id="models">
     <button data-b="local" class="on"><span><span class="dot" style="background:var(--green)"></span>Fine-tuned 2B · on device</span><small>1.2 GB</small></button>
@@ -193,13 +208,13 @@
   </div>
   <div class="note-small">A validator kept about 90 % of the teacher's rows. The training data is all synthetic.</div>
 
-  <div class="label">Tested on real messages · preliminary</div>
+  <div class="label">Stress test on real crisis messages · preliminary</div>
   <div class="live">
-    <div class="row"><span>Data</span><b>30 real crisis SMS, personal data removed</b></div>
-    <div class="row"><span>Real SOS caught</span><b class="ok">2 of 2</b></div>
-    <div class="row"><span>False SOS</span><b class="warn">5 of 28</b></div>
+    <div class="row"><span>Data</span><b>30 real SMS from a disaster, never trained on</b></div>
+    <div class="row"><span>Life-threatening, caught</span><b class="ok">2 of 2 · no SOS missed</b></div>
+    <div class="row"><span>False alarms</span><b class="warn">5 of 28</b></div>
   </div>
-  <div class="note-small">Disaster Response Messages, test only, never trained on. The model never declines to act: it was not trained on messages that need nothing.</div>
+  <div class="note-small">Disaster Response Messages, with personal data removed. Most of them ask aid groups for food and water, which needs no phone action. The model was never taught to do nothing, so it sometimes raises an alarm. Missing an SOS is the worse error, and it missed none. Next iteration: train on messages that need no action.</div>
 
   <div class="label">Accuracy on 182 unseen emergency messages · same judge</div>
   <table class="scores">
