@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1180" viewBox="0 0 2000 1180">
+<defs>
+<marker id="m0f766e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+<marker id="m0f766es" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+<marker id="m7c3aed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="m7c3aeds" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="md97706" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker>
+<marker id="md97706s" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker>
+</defs>
+<rect width="2000" height="1180" fill="#ffffff"/>
+<text x="60" y="78" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="44" font-weight="800" fill="#0f766e" text-anchor="start">Blackout Mode</text>
+<text x="392" y="78" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="44" font-weight="800" fill="#111827" text-anchor="start">· which part runs where</text>
+<text x="60" y="120" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Everything in the green zone works with the network down. Only voice input and delivering the queued SOS need a link.</text>
+<line x1="1130" y1="62" x2="1176" y2="62" stroke="#0f766e" stroke-width="3.5"/>
+<text x="1186" y="69" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="500" fill="#111827" text-anchor="start">Runtime, offline</text>
+<line x1="1390.8" y1="62" x2="1436.8" y2="62" stroke="#d97706" stroke-width="3.5" stroke-dasharray="10 7"/>
+<text x="1446.8" y="69" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="500" fill="#111827" text-anchor="start">Only when a link exists</text>
+<line x1="1716.6999999999998" y1="62" x2="1762.6999999999998" y2="62" stroke="#7c3aed" stroke-width="3.5" stroke-dasharray="3 6"/>
+<text x="1772.6999999999998" y="69" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="500" fill="#111827" text-anchor="start">Build time</text>
+<rect x="50" y="160" width="420" height="990" rx="26" fill="#faf5ff" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="76" y="204" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="800" fill="#7c3aed" text-anchor="start">BUILD TIME</text>
+<text x="76" y="232" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">Before the emergency, online</text>
+<rect x="500" y="160" width="1000" height="990" rx="26" fill="#f0fdfa" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="526" y="204" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="800" fill="#0f766e" text-anchor="start">ON THE PHONE · OFFLINE ZONE</text>
+<text x="526" y="232" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">No power grid, no mobile network, no internet</text>
+<rect x="1530" y="160" width="420" height="990" rx="26" fill="#fffbeb" stroke="#d97706" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="1556" y="204" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="800" fill="#d97706" text-anchor="start">ONLY WHEN A LINK EXISTS</text>
+<text x="1556" y="232" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">Online, optional</text>
+<rect x="78" y="290" width="364" height="240" rx="18" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<rect x="100" y="312" width="46" height="46" rx="11" fill="#7c3aed"/>
+<text x="123" y="342" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="800" fill="#ffffff" text-anchor="middle">DL</text>
+<text x="160" y="344" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="750" fill="#111827" text-anchor="start">distil labs</text>
+<text x="100" y="390" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">20 hand-written seeds → GLM-5.3</text>
+<text x="100" y="417" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">teacher writes 993 rows → validator</text>
+<text x="100" y="444" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">→ LoRA fine-tune of Qwen3.5-2B</text>
+<rect x="100" y="465" width="152" height="32" rx="16" fill="#ede9fe"/>
+<text x="114" y="487" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#5b21b6" text-anchor="start">0.383 → 0.904</text>
+<rect x="262" y="465" width="152" height="32" rx="16" fill="#ede9fe"/>
+<text x="276" y="487" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#5b21b6" text-anchor="start">teacher 0.891</text>
+<rect x="78" y="548" width="364" height="190" rx="18" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<rect x="100" y="570" width="46" height="46" rx="11" fill="#db2777"/>
+<text x="123" y="600" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="800" fill="#ffffff" text-anchor="middle">Gr</text>
+<text x="160" y="602" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="750" fill="#111827" text-anchor="start">Gradium voice</text>
+<text x="100" y="648" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">38 German 112 phrases recorded</text>
+<text x="100" y="675" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">once, shipped inside the app</text>
+<rect x="100" y="696" width="172" height="32" rx="16" fill="#fce7f3"/>
+<text x="114" y="718" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#9d174d" text-anchor="start">38 phrases · DE</text>
+<rect x="78" y="756" width="364" height="160" rx="18" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<rect x="100" y="778" width="46" height="46" rx="11" fill="#2563eb"/>
+<text x="123" y="808" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="800" fill="#ffffff" text-anchor="middle">Ge</text>
+<text x="160" y="810" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="750" fill="#111827" text-anchor="start">Google Gemini</text>
+<text x="100" y="856" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">Cloud baseline, data audits,</text>
+<text x="100" y="883" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">reviewed every video render</text>
+<rect x="78" y="934" width="364" height="160" rx="18" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<rect x="100" y="956" width="46" height="46" rx="11" fill="#4f46e5"/>
+<text x="123" y="986" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="800" fill="#ffffff" text-anchor="middle">Ai</text>
+<text x="160" y="988" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="750" fill="#111827" text-anchor="start">Aikido</text>
+<text x="100" y="1034" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">Security scan of the repository:</text>
+<text x="100" y="1061" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">9 issues found, 5 fixed</text>
+<rect x="540" y="290" width="400" height="185" rx="18" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<rect x="562" y="312" width="46" height="46" rx="11" fill="#0d9488"/>
+<text x="585" y="342" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="800" fill="#ffffff" text-anchor="middle">IN</text>
+<text x="622" y="344" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="750" fill="#111827" text-anchor="start">Your message</text>
+<text x="562" y="390" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">English or German, typed</text>
+<text x="562" y="417" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">&quot;my roommate collapsed, room 214…&quot;</text>
+<rect x="1000" y="290" width="470" height="245" rx="18" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="1022" y="312" width="46" height="46" rx="11" fill="#0f766e"/>
+<text x="1045" y="342" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="800" fill="#ffffff" text-anchor="middle">AI</text>
+<text x="1082" y="344" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="750" fill="#0f766e" text-anchor="start">Blackout Mode model</text>
+<text x="1022" y="390" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">Fine-tuned Qwen3.5-2B · 1.2 GB GGUF</text>
+<text x="1022" y="417" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">llama.cpp, on the device · tool calls only</text>
+<rect x="1022" y="438" width="181" height="32" rx="16" fill="#ccfbf1"/>
+<text x="1036" y="460" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#115e59" text-anchor="start">2 GB RAM, no GPU</text>
+<rect x="1213" y="438" width="152" height="32" rx="16" fill="#ccfbf1"/>
+<text x="1227" y="460" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#115e59" text-anchor="start">4.7 s per SOS</text>
+<rect x="1022" y="478" width="143" height="32" rx="16" fill="#ccfbf1"/>
+<text x="1036" y="500" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#115e59" text-anchor="start">0 bytes sent</text>
+<rect x="540" y="595" width="430" height="285" rx="18" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<rect x="562" y="617" width="46" height="46" rx="11" fill="#0d9488"/>
+<text x="585" y="647" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="800" fill="#ffffff" text-anchor="middle">GO</text>
+<text x="622" y="649" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="750" fill="#111827" text-anchor="start">Phone actions</text>
+<text x="562" y="695" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">SOS + location to 112, queued</text>
+<text x="562" y="722" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">SOS light · battery saver</text>
+<text x="562" y="749" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">check-in timer · call · text family</text>
+<text x="562" y="776" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">5 s to cancel every SOS</text>
+<rect x="562" y="797" width="95" height="32" rx="16" fill="#ccfbf1"/>
+<text x="576" y="819" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#115e59" text-anchor="start">7 tools</text>
+<rect x="1010" y="595" width="460" height="285" rx="18" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<rect x="1032" y="617" width="46" height="46" rx="11" fill="#b91c1c"/>
+<text x="1055" y="647" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="800" fill="#ffffff" text-anchor="middle">DE</text>
+<text x="1092" y="649" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="750" fill="#111827" text-anchor="start">Germany pack</text>
+<text x="1032" y="695" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">German 112 phrases + pronunciation</text>
+<text x="1032" y="722" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">38 recordings that play offline</text>
+<text x="1032" y="749" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">9 BBK / Red Cross guide cards</text>
+<rect x="1032" y="770" width="268" height="32" rx="16" fill="#fee2e2"/>
+<text x="1046" y="792" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#991b1b" text-anchor="start">model never writes German</text>
+<text x="1000" y="1010" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="middle" font-style="italic">Installed beforehand, like an offline language pack.</text>
+<text x="1000" y="1045" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="600" fill="#0f766e" text-anchor="middle">Any phone: no extra hardware, no account, no server.</text>
+<rect x="1558" y="290" width="364" height="230" rx="18" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<rect x="1580" y="312" width="46" height="46" rx="11" fill="#d97706"/>
+<text x="1603" y="342" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">MIC</text>
+<text x="1640" y="344" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="750" fill="#111827" text-anchor="start">Speech-to-text</text>
+<text x="1580" y="390" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">Gradium voice input (EN, DE);</text>
+<text x="1580" y="417" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">transcript lands in the text box</text>
+<text x="1580" y="444" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">to check before sending</text>
+<rect x="1580" y="465" width="210" height="32" rx="16" fill="#fef3c7"/>
+<text x="1594" y="487" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#92400e" text-anchor="start">hidden when offline</text>
+<rect x="1558" y="595" width="364" height="230" rx="18" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<rect x="1580" y="617" width="46" height="46" rx="11" fill="#dc2626"/>
+<text x="1603" y="647" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">112</text>
+<text x="1640" y="649" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="750" fill="#111827" text-anchor="start">112 and family</text>
+<text x="1580" y="695" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">Queued SOS and texts go out</text>
+<text x="1580" y="722" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">at the first bar of signal;</text>
+<text x="1580" y="749" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#4b5563" text-anchor="start">112 call script in German</text>
+<path d="M 940 380 L 996 380" fill="none" stroke="#0f766e" stroke-width="2.6" marker-end="url(#m0f766e)"/>
+<path d="M 1150 535 L 1150 563 L 760 563 L 760 591" fill="none" stroke="#0f766e" stroke-width="2.6" marker-end="url(#m0f766e)"/>
+<rect x="854" y="535" width="106.0" height="28" rx="6" fill="#ffffff" opacity="0.92"/>
+<text x="860" y="556" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="650" fill="#111827" text-anchor="start">tool calls</text>
+<path d="M 1300 535 L 1300 591" fill="none" stroke="#0f766e" stroke-width="2.6" marker-end="url(#m0f766e)"/>
+<rect x="1306" y="550" width="115.4" height="28" rx="6" fill="#ffffff" opacity="0.92"/>
+<text x="1312" y="571" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="650" fill="#111827" text-anchor="start">topic / SOS</text>
+<path d="M 442 330 L 482 330 L 482 256 L 1235 256 L 1235 286" fill="none" stroke="#7c3aed" stroke-width="2.6" stroke-dasharray="3 6" marker-end="url(#m7c3aed)"/>
+<rect x="514" y="242" width="49.6" height="28" rx="6" fill="#ffffff" opacity="0.92"/>
+<text x="520" y="263" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="650" fill="#111827" text-anchor="start">GGUF</text>
+<path d="M 442 660 L 488 660 L 488 905 L 1240 905 L 1240 884" fill="none" stroke="#7c3aed" stroke-width="2.6" stroke-dasharray="3 6" marker-end="url(#m7c3aed)"/>
+<rect x="694" y="891" width="115.4" height="28" rx="6" fill="#ffffff" opacity="0.92"/>
+<text x="700" y="912" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="650" fill="#111827" text-anchor="start">audio files</text>
+<path d="M 1558 370 L 1515 370 L 1515 270 L 740 270 L 740 286" fill="none" stroke="#d97706" stroke-width="2.6" stroke-dasharray="10 7" marker-end="url(#md97706)"/>
+<rect x="1324" y="256" width="106.0" height="28" rx="6" fill="#ffffff" opacity="0.92"/>
+<text x="1330" y="277" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="650" fill="#111827" text-anchor="start">transcript</text>
+<path d="M 970 735 L 990 735 L 990 925 L 1520 925 L 1520 710 L 1554 710" fill="none" stroke="#d97706" stroke-width="2.6" stroke-dasharray="10 7" marker-end="url(#md97706)"/>
+<rect x="1354" y="911" width="124.80000000000001" height="28" rx="6" fill="#ffffff" opacity="0.92"/>
+<text x="1360" y="932" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="650" fill="#111827" text-anchor="start">first signal</text>
+</svg>

@@ -46,19 +46,9 @@ The model decides **what to do**. A **Germany pack**, installed beforehand like 
 | **Release gate** | Build time | Every new model version must pass the same checks before it ships | Build time only |
 | **🎤 Voice input** | Gradium speech-to-text | Speak instead of type; the transcript lands in the text box to check | Only when a link exists (button hides offline) |
 
-```mermaid
-flowchart LR
-  subgraph PHONE["Phone · no power grid, no mobile network, no internet"]
-    U["Message in English or German"] --> M["Fine-tuned Qwen3.5-2B · 1.2 GB<br/>llama.cpp, on the device"]
-    M -- "tool calls" --> A["Phone actions<br/>SOS + location queued · SOS light<br/>battery saver · check-in timer"]
-    M -- "topic / SOS" --> P["Germany pack<br/>German 112 phrases + offline audio<br/>BBK / Red Cross guide cards"]
-  end
-  subgraph BUILD["Build time · online"]
-    D["distil labs<br/>20 seeds → teacher → validator → LoRA"] -- "GGUF" --> M
-    G["Gradium TTS<br/>38 German recordings"] -- "audio files" --> P
-  end
-  V["🎤 Gradium speech-to-text<br/>only when a link exists"] -. "transcript" .-> U
-```
+<p align="center">
+  <img src="docs/media/architecture.png" alt="Which part runs where: build time (distil labs, Gradium, Gemini, Aikido), on the phone offline (message, Blackout Mode model, phone actions, Germany pack), only when a link exists (Gradium speech-to-text, 112 and family)" width="100%">
+</p>
 
 ## Why
 
