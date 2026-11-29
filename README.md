@@ -4,6 +4,8 @@ You're an international student in a Berlin dorm. The power is out, the network 
 
 Blackout Mode is that offline emergency assistant, built for the Big Berlin Hack (distil labs "Going Offline" track). A fine-tuned 1.2 GB Qwen3.5-2B model reads one panicked message in English or German and outputs structured phone tool calls locally. The demo runs it on a laptop. Without any GPU it needs about 2 GB of memory and writes a full SOS in 4.7 s, which puts recent iPhones and Android phones within reach (measurement and phone estimates in [MODEL.md](MODEL.md#phones-measured-without-a-gpu-estimated-on-phones)).
 
+![Wi-Fi off: one message, an SOS with location, then the German 112 phrases](docs/media/demo.gif)
+
 The model decides **what to do**. A **Germany pack**, installed beforehand like an offline language pack, holds the fixed text: checked German 112 phrases with pronunciation, and BBK / German Red Cross guide cards with the official German text. The model never writes German.
 
 ## Why
@@ -42,9 +44,29 @@ The local web app in `app/` serves a phone mock-up with three comparison modes:
   2. Untrained 2B (live).
   3. Fine-tuned 2B (live).
 
+![Same message on three phones: by hand, untrained 2B, fine-tuned 2B, with a scorecard](docs/media/compare.gif)
+
 For the built-in demo chips, the UI grades each predicted action against the expected tool calls and runs an invented-number check. The live session panel monitors `/api/info` and confirms `0 bytes` sent to the internet.
 
+## How we checked it
+
+Every number in this repository can be traced to a file, and no model version shipped on a hunch.
+
+| Check | What it showed | Evidence |
+|---|---|---|
+| **Test set frozen before training** | 182 held-out messages, set aside before any training; one judge scores every model | [eval/](eval/) |
+| **Fine-tuned vs untrained vs cloud** | Untrained 0.383 → fine-tuned **0.904**, level with its GLM-5.3 teacher (0.891), ahead of Gemini 3.8 Flash (0.835) | [Results](#results) |
+| **Rule-based exact check** (no LLM judge) | 170/182 exact tool calls, **0 missed SOS, 0 false SOS** | [eval/check_local.py](eval/check_local.py) |
+| **Release gate for every new version** | Judge ≥ 0.88, all 7 demo messages correct on 3 of 3 runs, real-message test; versions that fell short were not shipped | [MODEL.md](MODEL.md#iterations) |
+| **30 real disaster texts**, never trained on | Labels drafted by Gemini 4 Hydrogen, then **reviewed by a person** (no label changed); the shipped model caught **2 of 2** life-threatening messages | [MODEL.md](MODEL.md#real-messages-real30) |
+| **Independent data audits** | Gemini 4 Hydrogen audited the test labels (172 of 182 follow the rules) and the facts in every generated SOS | [MODEL.md](MODEL.md#audits-by-gemini-4-hydrogen) |
+| **Without a GPU** | 2.06 GB RAM, 20 tokens/s, full SOS answer in 4.7 s on a laptop CPU | [MODEL.md](MODEL.md#phones-measured-without-a-gpu-estimated-on-phones) |
+| **Security scan** | Aikido: 9 issues found, 5 fixed, 3 not applicable | [Security](#security) |
+| **Every real-world claim sourced** | Outage figures, battery limits, official guide-card texts with their URLs | [SOURCES.md](SOURCES.md), [app/static/guides.json](app/static/guides.json) |
+
 ## Results
+
+![Accuracy on 182 held-out messages: the 1.2 GB fine-tuned model keeps up with the cloud](docs/media/chart.gif)
 
 All judge scores below are evaluated on the same 182 held-out messages (230 scored assistant turns) using `zai.glm-5.3-low-thinking` as the judge ([charts/scores.csv](charts/scores.csv)):
 
@@ -70,7 +92,7 @@ Rule-based exact first-turn tool-call check ([eval/check_local.py](eval/check_lo
 
 **Iteration 2 rollback:** Iteration 2 added 481 training rows (1,494 total) aimed at reducing invented facts and head counts in SMS. An audit of 81 first-turn SMS showed invented facts fell from 28 to 18 and invented head counts fell from 2 to 0, but wrong or missing tool calls rose from 4 to 7 and recipient mismatches rose from 8 to 11. The judge score dropped from 0.904 to 0.857, so Iteration 2 was rolled back and Iteration 1 (1,013 rows) was kept. See [MODEL.md](MODEL.md) for full evaluation details.
 
-**Stress test on real messages (labels drafted by Gemini, reviewed by a person):** Tested on 30 real disaster SMS from Disaster Response Messages with personal data removed. These messages were used for testing only, never trained on, and the raw data is not in this repo. The model caught 2 of 2 life-threatening messages and produced 5 false alarms on the remaining 28. The cause is that the training set has no rows that require zero actions. Iteration 3 added them and cut false alarms to 1, but missed one real SOS; iteration 4 caught it but then sent an SOS for a gas smell. Both failed our gate, so iteration 1 still ships (details in [MODEL.md](MODEL.md#iterations)).
+**Stress test on real messages (labels drafted by Gemini, reviewed by a person):** Tested on 30 real disaster SMS from Disaster Response Messages with personal data removed. These messages were used for testing only, never trained on, and the raw data is not in this repo. The model caught 2 of 2 life-threatening messages and produced 5 false alarms on the remaining 28. The cause is that the training set has no rows that require zero actions. Iteration 3 added them and cut false alarms to 1, but missed one real SOS; iteration 4 caught it but then sent an SOS for a gas smell. Neither passed every gate check, so the release stays on iteration 1 (details in [MODEL.md](MODEL.md#iterations)).
 
 ## How it was built
 
