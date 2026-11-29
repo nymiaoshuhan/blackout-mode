@@ -92,7 +92,7 @@ Rule-based exact first-turn tool-call check ([eval/check_local.py](eval/check_lo
 
 ### Get or rebuild the GGUF
 
-- **Prebuilt GGUF:** not in this repository (1.2 GB, over GitHub's file limit). Rebuild it from the distil labs model as below; `MODEL.md` documents every setting.
+- **Prebuilt GGUF (recommended):** download `blackout-2b-q4km.gguf` (1.27 GB) from Hugging Face: <https://huggingface.co/miaoshuhan/blackout-mode-qwen3.5-2b-gguf>, for example `huggingface-cli download miaoshuhan/blackout-mode-qwen3.5-2b-gguf blackout-2b-q4km.gguf --local-dir local`.
 - **Rebuild from distil labs.** These commands run in a checkout of the distil labs hackathon starter repo, which provides `examples/tools/merge.py`, next to a llama.cpp source checkout (`llama.cpp-src`). Neither is part of this repo.
 
 ```bash
