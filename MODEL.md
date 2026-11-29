@@ -108,8 +108,8 @@ Median time per message: the 2B about 1 s on the laptop GPU, Gemini 4 Hydrogen 2
 
 ## Real messages (`real30`)
 
-> **Labels drafted by Gemini 4 Hydrogen, not checked by a human** (except one message, below). Treat these
-> numbers as a stress test, not a benchmark.
+> **Labels drafted by Gemini 4 Hydrogen, then reviewed by a person** (one quick pass over all 30; no label
+> changed). Treat these numbers as a stress test, not a benchmark.
 
 30 English messages people actually sent during disasters (Disaster Response Messages, test split, "direct"
 genre: mostly Haiti 2010 texts to aid organisations), with names, phone numbers and addresses rewritten. Test
@@ -120,7 +120,7 @@ only, never used for training, not published (unclear licence). By our rules onl
 |---|---|---|---|
 | Qwen3.5-2B fine-tuned, iteration 1 | 4/30 | 0 | 5 |
 | Qwen3.5-2B fine-tuned, iteration 3 | 24/30 | 1 | 1 |
-| Qwen3.5-2B fine-tuned, iteration 4 | not scored | 0 | 1 |
+| Qwen3.5-2B fine-tuned, iteration 4 | 25/30 | 0 | 1 |
 | Qwen3.5-2B untrained | 5/30 | 1 | 3 |
 | Gemini 4 Hydrogen | 30/30 (circular: Gemini drafted the labels) | 0 | 0 |
 
@@ -139,7 +139,7 @@ mismatches from 8 to 11, so the judge score fell beyond its noise (about ±0.02,
 
 ### Iteration 3: what worked (teaching the model to do nothing)
 
-> The real-message numbers below use Gemini-drafted labels that no human has checked.
+> The real-message numbers below use labels drafted by Gemini and reviewed by a person (no label changed).
 
 **The problem.** On 30 real disaster messages (see [Real messages](#real-messages-real30)), iteration 1 caught
 every real SOS but sent **5 false SOS**. It never takes no action: none of its training rows needs no
