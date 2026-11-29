@@ -4,7 +4,7 @@
 
 <h1 align="center">Blackout Mode</h1>
 
-<h3 align="center">One message in English. An SOS, the right actions and the German words for 112. No internet.</h3>
+<h3 align="center">Your phone still gets you help when the network is down and you don't speak German.</h3>
 
 <p align="center">
   <a href="#how-it-was-built"><img alt="distil labs · Going Offline" src="https://img.shields.io/badge/distil%20labs-Going%20Offline-1c2530?style=flat-square"></a>
@@ -31,7 +31,9 @@
 
 You're an international student in a Berlin dorm. The power is out, the network is down, and your roommate has just collapsed. You don't speak German. You type one message in English, and your phone, with no internet, turns it into actions: an SOS to 112 with your location, then the German phrases to read out when the call connects.
 
-**Blackout Mode is that offline emergency assistant**, built in 30 hours at the Big Berlin Hack 2026 for the distil labs "Going Offline" track. A fine-tuned **1.2 GB Qwen3.5-2B** reads one panicked message in English or German and answers only with phone tool calls. It needs **no special hardware**: any phone, plus a country pack downloaded beforehand. Without a GPU it needs about **2 GB of memory** and writes a full SOS in **4.7 s** ([measurement and phone estimates](MODEL.md#phones-measured-without-a-gpu-estimated-on-phones)).
+**Blackout Mode** is an offline emergency helper for people in Germany who don't speak German. You write what happened in your own words, in English or German. A small model on the phone turns that into actions: an SOS to 112 with your location, the flashlight strobe, a check-in timer, a first-aid card, and the German sentences to read out on the call. It needs no internet, no account and no special hardware: any phone with about **2 GB of free memory**, plus a Germany pack downloaded beforehand. Without a GPU, a full SOS takes about **4.7 s** ([measurement and phone estimates](MODEL.md#phones-measured-without-a-gpu-estimated-on-phones)).
+
+We built it in 30 hours at the Big Berlin Hack 2026 for the distil labs "Going Offline" track. The model is **Qwen3.5-2B**, fine-tuned into a **1.2 GB** file that answers only with phone tool calls.
 
 ![Wi-Fi off: one message, an SOS with location, then the German 112 phrases](docs/media/demo.gif)
 
@@ -47,7 +49,7 @@ The model decides **what to do**. A **Germany pack**, installed beforehand like 
 | **🎤 Voice input** | Gradium speech-to-text | Speak instead of type; the transcript lands in the text box to check | Only when a link exists (button hides offline) |
 
 <p align="center">
-  <img src="docs/media/architecture.png" alt="Which part runs where: build time (distil labs, Gradium, Gemini, Aikido), on the phone offline (message, Blackout Mode model, phone actions, Germany pack), only when a link exists (Gradium speech-to-text, 112 and family)" width="100%">
+  <img src="docs/media/architecture.png" alt="Architecture: on the phone, offline, a message goes to the Blackout Mode model, which emits tool calls for phone actions and picks texts from the Germany pack. Only with a link: Gradium voice input, and delivery of the queued SOS to 112 and family. Packed before the blackout: distil labs training, Gradium recordings, Gemini baseline and audits, Aikido scan." width="100%">
 </p>
 
 ## Why
