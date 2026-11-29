@@ -2,7 +2,9 @@
 
 Serves the phone mock-up and turns one user message into tool calls by asking a local,
 OpenAI-compatible llama-server with the system prompt and tools from the training dataset.
-Everything runs on the device; nothing goes to the internet.
+Everything runs on the device; nothing goes to the internet. The one exception is the optional, labelled
+voice input (/api/asr): with a connection, a recording goes to Gradium speech-to-text, and every byte sent
+is counted in /api/info as bytes_to_internet.
   local -> the distil-trained model
   base  -> the untrained base model (for the before/after comparison)
 
@@ -20,6 +22,7 @@ import threading
 import time
 import traceback
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -28,7 +31,7 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 STATIC = ROOT / "static"
 TYPES = {".svg": "image/svg+xml", ".png": "image/png", ".css": "text/css", ".js": "text/javascript",
-         ".json": "application/json; charset=utf-8"}
+         ".json": "application/json; charset=utf-8", ".wav": "audio/wav"}
 
 
 def load_env(path):
@@ -48,8 +51,31 @@ BACKENDS = {
     "base": {"url": os.environ.get("BASE_MODEL_URL", "http://127.0.0.1:8081/v1"), "model": "base", "key": None,
              "label": "Untrained Qwen3.5-2B · on device"},
 }
-SESSION = {"requests": 0, "actions": 0, "started": time.time()}
+SESSION = {"requests": 0, "actions": 0, "bytes_to_internet": 0, "started": time.time()}
 SESSION_LOCK = threading.Lock()
+
+# Voice input only: the model never needs the internet. English and German, as the model takes both.
+ASR_URL = "https://api.gradium.ai/api/speech/asr?json_config=" + urllib.parse.quote(json.dumps({"language": "en,de"}))
+MAX_AUDIO = 4 * 1024 * 1024  # about 40 s of 48 kHz 16-bit mono WAV
+
+
+def transcribe(audio):
+    """Send one WAV recording to Gradium speech-to-text and return the transcript. Counts the bytes sent."""
+    key = os.environ.get("GRADIUM_API_KEY")
+    if not key:
+        raise RuntimeError("GRADIUM_API_KEY missing")
+    req = urllib.request.Request(ASR_URL, data=audio, method="POST",
+                                 headers={"x-api-key": key, "Content-Type": "audio/wav"})
+    with SESSION_LOCK:
+        SESSION["bytes_to_internet"] += len(audio)
+    words = []
+    with urllib.request.urlopen(req, timeout=30) as response:  # one JSON event per line
+        for line in response:
+            if line.strip():
+                event = json.loads(line)
+                if event.get("type") == "text":
+                    words.append(str(event.get("text", "")))
+    return " ".join(w for w in words if w).strip()
 
 
 def get_json(url, timeout=2):
@@ -193,7 +219,7 @@ class Handler(BaseHTTPRequestHandler):
             name = self.path.partition("backend=")[2] or "local"
             return self._send(200, {"runtime": runtime_info(name if name in BACKENDS else "local"),
                                     "gpu": gpu_status(), "internet": internet_reachable(),
-                                    "session": dict(SESSION), "bytes_to_internet": 0})
+                                    "session": dict(SESSION), "bytes_to_internet": SESSION["bytes_to_internet"]})
         if path.startswith("/static/"):
             file = (STATIC / path[len("/static/"):]).resolve()
             if file.is_file() and STATIC.resolve() in file.parents and file.suffix in TYPES:
@@ -203,13 +229,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._host_ok():
             return
-        if self.path != "/api/act":
+        if self.path not in ("/api/act", "/api/asr"):
             return self._send(404, {"error": "not found"})
         # Only this page may ask the model: other websites in the same browser cannot send JSON here without a
         # CORS preflight, which this server never answers, and a browser always sends their Origin.
         origin = self.headers.get("Origin")
         if origin is not None and origin not in self.allowed_origins:
             return self._send(403, {"error": "forbidden origin"})
+        if self.path == "/api/asr":
+            return self._asr()
         if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
             return self._send(415, {"error": "send application/json"})
         try:
@@ -245,6 +273,30 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(504, {"error": "The model took longer than 60 s and was stopped."})
             self._send(503, {"error": UNREACHABLE[name]})
         except Exception:  # never leave the page without an answer during a live demo
+            traceback.print_exc()
+            self._send(500, {"error": "unexpected error, see the server terminal"})
+
+    def _asr(self):
+        # audio/wav is not a CORS-safelisted type, so other websites need a preflight this server never answers.
+        if self.headers.get("Content-Type", "").split(";")[0].strip() != "audio/wav":
+            return self._send(415, {"error": "send audio/wav"})
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            return self._send(400, {"error": "bad Content-Length"})
+        if not 0 < length <= MAX_AUDIO:
+            return self._send(413, {"error": "Recording too long: keep it under about 40 s."})
+        audio = self.rfile.read(length)
+        try:
+            self._send(200, {"text": transcribe(audio)})
+        except RuntimeError:
+            self._send(503, {"error": "Voice input is not set up (no Gradium key). Type your message instead."})
+        except urllib.error.HTTPError as err:
+            print(f"Gradium ASR returned {err.code}: {err.read().decode(errors='replace')[:300]}", file=sys.stderr)
+            self._send(502, {"error": f"Speech-to-text returned {err.code}. Type your message instead."})
+        except (urllib.error.URLError, ConnectionError, TimeoutError, socket.timeout):
+            self._send(503, {"error": "Voice input needs internet. Type your message instead: that works offline."})
+        except Exception:
             traceback.print_exc()
             self._send(500, {"error": "unexpected error, see the server terminal"})
 

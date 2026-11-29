@@ -170,6 +170,9 @@
   .compose input:disabled { opacity: .6; }
   .compose button { width: 48px; height: 48px; border-radius: 50%; border: 0; background: #e9ebf1; color: #0b0c10; font-size: 18px; }
   .compose button:disabled { opacity: .5; cursor: default; }
+.compose button.mic { background: transparent; border: 1px solid var(--s-line); font-size: 20px; }
+.compose button.mic.on { background: #e5484d; border-color: #e5484d; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .6; } }
 </style>
 </head>
 <body>
@@ -200,7 +203,7 @@
     <div class="row"><span>GPU</span><b id="li-gpu">–</b></div>
     <div class="row"><span>Last answer</span><b id="li-last">–</b></div>
     <div class="row"><span>This session</span><b id="li-session">–</b></div>
-    <div class="row"><span>Sent to the internet</span><b class="ok">0 bytes</b></div>
+    <div class="row"><span>Sent to the internet</span><b class="ok" id="li-bytes">0 bytes</b></div>
   </div>
 
   <div class="label">Try (none of these are in the training or test data)</div>
@@ -284,8 +287,9 @@
         </div>
         <div class="feed"><div class="empty">Describe what's happening,<br>in English or German.</div></div>
         <form class="compose">
+          <button type="button" class="mic" title="Voice input · online only (Gradium speech-to-text)" hidden>🎤</button>
           <input placeholder="What's happening?" autocomplete="off">
-          <button title="Send">➤</button>
+          <button class="send" title="Send">➤</button>
         </form>
       </div>
     </div>
@@ -304,6 +308,10 @@ let mode = "local", lastInput = "";
 let GUIDES = {};
 fetch("/static/guides.json").then(r => r.json()).then(g => { GUIDES = g; }).catch(() => {});
 speechSynthesis.getVoices(); // the voice list loads lazily; ask early so the first click has voices
+// Germany pack audio: the fixed 112 sentences recorded with Gradium TTS (tools/pack_audio.py), shipped with the
+// app like the guide cards, so they play offline. {sentence key: file name}
+let PACK_AUDIO = {};
+fetch("/static/pack_audio/index.json").then(r => r.json()).then(a => { PACK_AUDIO = a; }).catch(() => {});
 
 // Simulated GPS (the browser has no phone GPS in this demo).
 const gps = [52.5163 + Math.random() * 0.004, 13.3426 + Math.random() * 0.006]; // Berlin
@@ -317,7 +325,7 @@ const MODES = {
 // ---- Phones: A is always shown; B (the untrained model) joins it in compare mode ----------------
 function makePhone(device) {
   const q = sel => device.querySelector(sel);
-  const p = { device, q, backend: "local", sosTimer: null, feed: q(".feed"), input: q(".compose input"), send: q(".compose button") };
+  const p = { device, q, backend: "local", sosTimer: null, feed: q(".feed"), input: q(".compose input"), send: q(".compose .send"), mic: q(".compose .mic") };
   q(".sos112").onclick = () => add(p, callScript(null));
   q(".compose").onsubmit = e => { e.preventDefault(); submit(); };
   return p;
@@ -412,7 +420,7 @@ function callScript(sos) {
      <div class="s">GPS ${POS()} · on a 112 call your phone also sends its location automatically (AML)</div>
      <div class="actions"><button class="btn-dark" data-say>🔊 Hear it in German</button>
      <button class="btn-red" data-call>📞 112</button></div>`);
-  c.querySelector("[data-say]").onclick = () => speak(lines.map(l => l[0]).join(" "), "de");
+  c.querySelector("[data-say]").onclick = () => sayGerman(lines.map(l => l[0]));
   c.querySelector("[data-call]").onclick = e => { e.target.textContent = "Calling… (demo)"; };
   return c;
 }
@@ -422,6 +430,31 @@ function speak(text, lang) {
   u.voice = voices.find(v => v.localService) || voices[0] || null; // prefer offline voices
   u.lang = lang === "de" ? "de-DE" : "en-US"; u.rate = 0.92;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
+  return u;
+}
+// Same key rule as tools/pack_audio.py: trim, drop the final . ! or ?, lowercase.
+const sayKey = s => s.trim().replace(/[.!?]+$/, "").toLowerCase();
+let sayRun = 0, sayAudio = null;
+// Read the phrases sentence by sentence: the pack's recording where there is one, otherwise (street, room,
+// floor from the message) the phone's offline voice. A new click stops the one before.
+async function sayGerman(lines) {
+  const run = ++sayRun;
+  speechSynthesis.cancel(); if (sayAudio) sayAudio.pause();
+  // Split after ! ? or a period that does not end a number ("3. Stock" stays whole).
+  const sentences = lines.flatMap(l => l.split(/(?<=[!?]|\D\.)\s+/)).filter(s => s.trim());
+  for (const s of sentences) {
+    if (run !== sayRun) return;
+    const file = own(PACK_AUDIO, sayKey(s));
+    await new Promise(done => {
+      let voiced = false; // a missing or broken recording falls back to the offline voice, once
+      const voice = () => { if (voiced) return; voiced = true; const u = speak(s, "de"); u.onend = u.onerror = done; };
+      if (!file) return voice();
+      const a = sayAudio = new Audio(`/static/pack_audio/${encodeURIComponent(file)}`);
+      a.onended = a.onpause = done; // pause: a newer click stopped it
+      a.onerror = () => (run === sayRun ? voice() : done());
+      a.play().catch(e => (run === sayRun && e.name !== "AbortError" ? voice() : done()));
+    });
+  }
 }
 
 // ---- SOS share with a cancel window -----------------------------------------------------------
@@ -598,8 +631,12 @@ let SENT = 0, ACTED = 0; // counted on this page, so an empty chat shows 0
 async function refreshInfo() {
   try {
     const i = await (await fetch(`/api/info?backend=${A.backend}`)).json();
-    $("li-net").textContent = i.internet ? "Wi-Fi on · the app sends nothing" : "off · works anyway";
+    $("li-net").textContent = i.internet ? "Wi-Fi on · only 🎤 voice input uses it" : "off · works anyway";
     $("li-net").className = i.internet ? "" : "ok";
+    A.mic.hidden = !i.internet && !rec; // voice input needs Gradium online; typing always works
+    const sent = Number(i.bytes_to_internet) || 0;
+    $("li-bytes").textContent = sent ? `${(sent / 1024).toFixed(0)} KB · 🎤 voice input only` : "0 bytes";
+    $("li-bytes").className = sent ? "" : "ok";
     const r = i.runtime || {};
     $("li-model").textContent = r.up ? [r.file, r.quant, r.params && (r.params / 1e9).toFixed(2) + " B params", GB(r.bytes)].filter(Boolean).join(" · ") : "not running";
     $("li-model").className = r.up ? "" : "bad";
@@ -611,6 +648,52 @@ async function refreshInfo() {
 }
 refreshInfo(); setInterval(refreshInfo, 3000);
 document.querySelectorAll("#models button").forEach(b => b.addEventListener("click", refreshInfo));
+
+// ---- Voice input: online only. The recording goes through this server to Gradium speech-to-text; the
+// transcript lands in the text box so the person can check it before sending. Typing always works offline.
+let rec = null;
+async function startRec() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const ctx = new AudioContext(), src = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(4096, 1, 1);
+  const chunks = [];
+  node.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  src.connect(node); node.connect(ctx.destination);
+  rec = { stream, ctx, node, chunks };
+}
+function toWav(chunks, rate) { // 16-bit mono PCM
+  const n = chunks.reduce((s, c) => s + c.length, 0), v = new DataView(new ArrayBuffer(44 + n * 2));
+  const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); str(8, "WAVE"); str(12, "fmt "); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, n * 2, true);
+  let o = 44;
+  for (const c of chunks) for (const s of c) { v.setInt16(o, Math.max(-1, Math.min(1, s)) * 0x7fff, true); o += 2; }
+  return new Blob([v], { type: "audio/wav" });
+}
+async function stopRec() {
+  const { stream, ctx, node, chunks } = rec; rec = null;
+  node.disconnect(); stream.getTracks().forEach(t => t.stop());
+  const rate = ctx.sampleRate; await ctx.close();
+  return toWav(chunks, rate);
+}
+const MIC_TITLE = A.mic.title;
+A.mic.onclick = async () => {
+  if (!rec) {
+    try { await startRec(); }
+    catch { add(A, el("div", "note err", "⚠ No microphone access. Type your message instead.")); return; }
+    A.mic.classList.add("on"); A.mic.title = "Stop and transcribe"; A.input.placeholder = "Listening… tap 🎤 again to stop";
+    return;
+  }
+  A.mic.classList.remove("on"); A.mic.disabled = true; A.input.placeholder = "Transcribing · online, Gradium…";
+  try {
+    const res = await fetch("/api/asr", { method: "POST", headers: { "Content-Type": "audio/wav" }, body: await stopRec() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `error ${res.status}`);
+    A.input.value = data.text || ""; A.input.focus();
+    if (!data.text) add(A, el("div", "note err", "⚠ No words heard. Try again or type."));
+  } catch (err) { add(A, el("div", "note err", `⚠ ${esc(err.message)}`)); }
+  finally { A.mic.disabled = false; A.mic.title = MIC_TITLE; A.input.placeholder = "What's happening?"; refreshInfo(); }
+};
 
 async function submit() {
   const text = A.input.value.trim();
