@@ -35,7 +35,7 @@ You're an international student in a Berlin dorm. The power is out, the network 
 
 We built it in 30 hours at the Big Berlin Hack 2026 for the distil labs "Going Offline" track. The model is **Qwen3.5-2B**, fine-tuned into a **1.2 GB** file that answers only with phone tool calls.
 
-![Wi-Fi off: one message, an SOS with location, then the German 112 phrases](docs/media/demo.gif)
+![Same message on three phones: by hand, untrained 2B, fine-tuned 2B, with a scorecard](docs/media/compare.webp)
 
 The model decides **what to do**. A **Germany pack**, installed beforehand like an offline language pack, holds the fixed text: checked German 112 phrases with pronunciation and offline audio, and BBK / German Red Cross guide cards with the official German text. **The model never writes German.**
 
@@ -88,7 +88,7 @@ The local web app in `app/` serves a phone mock-up with three comparison modes:
   2. Untrained 2B (live).
   3. Fine-tuned 2B (live).
 
-![Same message on three phones: by hand, untrained 2B, fine-tuned 2B, with a scorecard](docs/media/compare.gif)
+![Wi-Fi off: one message, an SOS with location, then the German 112 phrases](docs/media/demo.webp)
 
 For the built-in demo chips, the UI grades each predicted action against the expected tool calls and runs an invented-number check. The live session panel monitors `/api/info` and confirms `0 bytes` sent to the internet.
 
@@ -110,7 +110,7 @@ Every number in this repository can be traced to a file, and no model version sh
 
 ## Results
 
-![Accuracy on 182 held-out messages: the 1.2 GB fine-tuned model keeps up with the cloud](docs/media/chart.gif)
+![Accuracy on 182 held-out messages: the 1.2 GB fine-tuned model keeps up with the cloud](docs/media/chart.webp)
 
 All judge scores below are evaluated on the same 182 held-out messages (230 scored assistant turns) using `zai.glm-5.3-low-thinking` as the judge ([charts/scores.csv](charts/scores.csv)):
 
