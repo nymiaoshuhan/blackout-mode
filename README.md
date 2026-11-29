@@ -1,6 +1,10 @@
 # Blackout Mode
 
-Blackout Mode is an offline emergency assistant for phones without internet, built for the Big Berlin Hack (distil labs "Going Offline" track). It reads one panicked message in English or German and outputs structured phone tool calls locally, with no internet, using a fine-tuned 1.2 GB Qwen3.5-2B model. The demo runs it on a laptop GPU; the model is small enough for a phone.
+You're an international student in a Berlin dorm. The power is out, the network is down, and your roommate has just collapsed. You don't speak German. You type one message in English, and your phone, with no internet, turns it into actions: an SOS to 112 with your location, then the German phrases to read out when the call connects.
+
+Blackout Mode is that offline emergency assistant, built for the Big Berlin Hack (distil labs "Going Offline" track). A fine-tuned 1.2 GB Qwen3.5-2B model reads one panicked message in English or German and outputs structured phone tool calls locally. The demo runs it on a laptop. Without any GPU it needs about 2 GB of memory and writes a full SOS in 4.7 s, which puts recent iPhones and Android phones within reach (measurement and phone estimates in [MODEL.md](MODEL.md#phones-measured-without-a-gpu-estimated-on-phones)).
+
+The model decides **what to do**. A **Germany pack**, installed beforehand like an offline language pack, holds the fixed text: checked German 112 phrases with pronunciation, and BBK / German Red Cross guide cards with the official German text. The model never writes German.
 
 ## Why
 
@@ -13,7 +17,7 @@ See [SOURCES.md](SOURCES.md) for the full list of official reports and news refe
 
 ## What it does
 
-A user types or dictates one message in English or German. The model turns that message into tool calls in a single turn and never generates free-form advice.
+A user types one message in English or German. With a connection, they can also speak it: the 🎤 button sends the recording to Gradium speech-to-text and puts the transcript in the text box to check before sending. Typing always works offline. The model turns that message into tool calls in a single turn and never generates free-form advice.
 
 The 7 tools defined in [blackout-mode/job_description.json](blackout-mode/job_description.json) are:
 
@@ -66,7 +70,7 @@ Rule-based exact first-turn tool-call check ([eval/check_local.py](eval/check_lo
 
 **Iteration 2 rollback:** Iteration 2 added 481 training rows (1,494 total) aimed at reducing invented facts and head counts in SMS. An audit of 81 first-turn SMS showed invented facts fell from 28 to 18 and invented head counts fell from 2 to 0, but wrong or missing tool calls rose from 4 to 7 and recipient mismatches rose from 8 to 11. The judge score dropped from 0.904 to 0.857, so Iteration 2 was rolled back and Iteration 1 (1,013 rows) was kept. See [MODEL.md](MODEL.md) for full evaluation details.
 
-**Stress test on real messages (preliminary):** Tested on 30 real disaster SMS from Disaster Response Messages with personal data removed. These messages were used for testing only, never trained on, and the raw data is not in this repo. The model caught 2 of 2 life-threatening messages and produced 5 false alarms on the remaining 28. The cause is that the training set has no rows that require zero actions; the next iteration adds them.
+**Stress test on real messages (labels drafted by Gemini, not human-checked):** Tested on 30 real disaster SMS from Disaster Response Messages with personal data removed. These messages were used for testing only, never trained on, and the raw data is not in this repo. The model caught 2 of 2 life-threatening messages and produced 5 false alarms on the remaining 28. The cause is that the training set has no rows that require zero actions. Iteration 3 added them and cut false alarms to 1, but missed one real SOS; iteration 4 caught it but then sent an SOS for a gas smell. Both failed our gate, so iteration 1 still ships (details in [MODEL.md](MODEL.md#iterations)).
 
 ## How it was built
 
@@ -151,8 +155,9 @@ npm run render   # renders out/blackout-mode.mp4
 | GLM-5.3 (`zai.glm-5.3-low-thinking`) | Teacher model and LLM judge | `blackout-mode/config.yaml`, `MODEL.md` | No |
 | llama.cpp | Local inference (`llama-server`) and GGUF quantization | `app/server.py`, `MODEL.md` | Yes |
 | Python standard library server | HTTP server and UI API (`http.server`, `urllib`) | `app/server.py` | Yes |
-| Gemini API | Comparison model, label drafting, frame review, doc drafting | `tools/gemini_review.py`, `tools/gemini_draft.py`, `MODEL.md` | No |
+| Gemini API | Comparison model, label drafting, frame and video review, doc drafting | `tools/gemini_review.py`, `tools/gemini_video_review.py`, `tools/gemini_draft.py`, `MODEL.md` | No |
 | F13 | Illustration asset generation | `tools/f13_assets.py`, `.env.example` | No |
+| Gradium | German 112 phrases recorded for the Germany pack (played offline); optional voice input (speech-to-text, online only); video voiceover | `tools/pack_audio.py`, `app/static/pack_audio/`, `app/server.py` (`/api/asr`), `tools/voiceover.py` | The recordings ship with the app and play offline. Voice input is the only feature that uses the internet; it is hidden offline and every byte it sends is counted in the app |
 | Remotion | 2-minute demo video | `video/` | No |
 | BBK and DRK texts | Official offline guidance cards | `app/` | Yes |
 | Disaster Response Messages | Preliminary stress test on 30 real SMS (excluded from repo) | Excluded via `.gitignore` | No |
@@ -161,7 +166,8 @@ npm run render   # renders out/blackout-mode.mp4
 
 - **distil labs:** Synthetic data pipeline, LoRA fine-tuning, and model evaluation.
 - **F13:** Illustration generation via `tools/f13_assets.py`.
-- **Google Gemini:** Comparison benchmarks, label audits, frame review, and documentation drafting.
+- **Google Gemini:** Comparison benchmarks, label audits, frame and video review (it watched and listened to each video render and flagged sync problems), and documentation drafting.
+- **Gradium:** The Germany pack's fixed German 112 sentences are recorded with a German Gradium voice (`tools/pack_audio.py`) and ship with the app, so "Hear it in German" plays a natural voice with no internet. Sentences built from the message (street, room) use the phone's offline voice. With a connection, the 🎤 button sends a recording through the local server to Gradium speech-to-text (English and German); the key stays on the server, the button hides when offline, and the app's "Sent to the internet" counter shows every byte. Gradium also voices the demo video (`tools/voiceover.py`, voice chosen by a blind listening test of 7 catalog voices).
 - **Aikido:** security scan of this repository. The first scan found 9 grouped issues (1 high, 5 medium, 3 low). See [Security](#security).
 
 ## Security

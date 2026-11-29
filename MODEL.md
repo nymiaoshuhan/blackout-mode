@@ -106,16 +106,117 @@ arguments (case-insensitive, order ignored), plus the count of missed and false 
 
 Median time per message: the 2B about 1 s on the laptop GPU, Gemini 4 Hydrogen 2.5 s, Gemini 4 Neon 5.9 s (both over the network).
 
+## Real messages (`real30`)
+
+> **Labels drafted by Gemini 4 Hydrogen, not checked by a human** (except one message, below). Treat these
+> numbers as a stress test, not a benchmark.
+
+30 English messages people actually sent during disasters (Disaster Response Messages, test split, "direct"
+genre: mostly Haiti 2010 texts to aid organisations), with names, phone numbers and addresses rewritten. Test
+only, never used for training, not published (unclear licence). By our rules only 2 of the 30 need an SOS and
+22 need no action at all: very different from the synthetic test set. Local exact check, first turn:
+
+| Model | Exact match | Missed SOS | False SOS |
+|---|---|---|---|
+| Qwen3.5-2B fine-tuned, iteration 1 | 4/30 | 0 | 5 |
+| Qwen3.5-2B fine-tuned, iteration 3 | 24/30 | 1 | 1 |
+| Qwen3.5-2B fine-tuned, iteration 4 | not scored | 0 | 1 |
+| Qwen3.5-2B untrained | 5/30 | 1 | 3 |
+| Gemini 4 Hydrogen | 30/30 (circular: Gemini drafted the labels) | 0 | 0 |
+
 ## Iterations
 
 | # | Change | Train rows | Judge score | Cost |
 |---|---|---|---|---|
 | 1 (**kept**, the model you run) | first train set: 1,000 generated rows | 1,013 | **0.904** | $13.73 rows + $0.78 training |
 | 2 (rolled back) | +400 rows aimed at head counts and invented facts in SMS (generation instructions, validator, a `people` mutator) | 1,494 | 0.857 | $7.87 rows + $1.19 training |
+| 3 (built, not shipped) | system prompt rule 6 ("no action" when nothing applies) + 400 rows aimed at it, from a new root | 1,441 | 0.896 | $7.87 rows + $2.39 teacher check + $1.17 training (two earlier attempts stuck on the platform) |
+| 4 (built, failed the gate) | iteration 3 + 94 rows: pleas to the government or an aid organisation that report people dying, injured or trapped get an SOS | 1,535 | 0.891 | $0.97 rows + $1.25 training |
 
 Iteration 2 fixed what it aimed at: a Gemini 4 Hydrogen audit of the 81 first-turn SMS found invented facts
 down from 28 to 18 and invented head counts from 2 to 0. But wrong or missing tool calls rose from 4 to 7 and recipient
 mismatches from 8 to 11, so the judge score fell beyond its noise (about ±0.02, from re-scoring the base model). Iteration 1 stays.
+
+### Iteration 3: what worked (teaching the model to do nothing)
+
+> The real-message numbers below use Gemini-drafted labels that no human has checked.
+
+**The problem.** On 30 real disaster messages (see [Real messages](#real-messages-real30)), iteration 1 caught
+every real SOS but sent **5 false SOS**. It never takes no action: none of its training rows needs no
+action, and the system prompt says "act by calling tools only".
+
+**The change** (one change, a new system prompt version, so it started from a new root Dataset):
+
+- **Rule 6 in the system prompt:** if the message needs none of the actions (a question about the news, a plea
+  to an aid organisation or the government, a question about the assistant), call no tool and reply with one
+  short sentence saying no action was taken.
+- **+400 generated rows aimed at it** on top of iteration 1's rows: 190 of the 1,441 training rows now need
+  no action, answered with one line such as "I can't contact aid organisations from this offline assistant,
+  so no action was taken."
+- The teacher still does the job with the new rule: 0.926 on the 182 test rows (0.891 without it).
+
+**The result** (Qwen3.5-2B, same training settings):
+
+| | Iteration 1 | Iteration 3 |
+|---|---|---|
+| Judge score, 182 test rows | 0.904 | **0.896** (within the ±0.02 noise) |
+| Real messages: false SOS | 5 | **1** |
+| Real messages: missed SOS | 0 | 1 (borderline, below) |
+| Real messages: "no action" when none is needed | 0 of 30 | **23 of 30** |
+| Real messages: exact match with the labels | 4/30 | **24/30** |
+| The app's 7 English demo messages, 3 runs each | 7/7 | **7/7** |
+| 182 test rows, local exact check | 170/182, 0 missed, 0 false SOS | 168/182, 0 missed, 1 false SOS |
+
+**The borderline miss:** "We need the government CD in La Gonav. People in Sant Ebjeman by Jerusalem are dying."
+Iteration 1 sent an SOS; iteration 3 read it as a plea to the government (rule 6) and took no action. The draft
+label says SOS, and we confirmed that one label by hand (people are dying). Iteration 4 targets this miss.
+
+**Status.** Iteration 3 passed 3 of the 4 checks it had to pass to replace iteration 1 (judge ≥ 0.88, clearly
+fewer false SOS, demo messages 3/3) and failed the strict "0 missed SOS" check by this one message. The demo,
+the clips and every published score use iteration 1; iteration 3 is built (`blackout-iter3-q4km.gguf`) and
+served for testing on `:8082`.
+
+### Iteration 4: fixing the borderline miss, and what it cost
+
+Iteration 3 missed one real SOS: a plea to the government that says people are dying. Iteration 4 added 94 rows
+where such pleas (to the government, an aid organisation or a phone company) report people dying, injured or
+trapped and therefore get an SOS, plus pleas where nobody is in danger as a contrast. Same system prompt (v2).
+Note: this targets a message from the real-message set, so `real30` is no longer a fully independent test.
+
+| | Iteration 1 | Iteration 3 | Iteration 4 |
+|---|---|---|---|
+| Judge score, 182 test rows | 0.904 | 0.896 | 0.891 |
+| Real messages: missed SOS | 0 | 1 | **0** (the plea now gets an SOS) |
+| Real messages: false SOS | 5 | 1 | **1** |
+| Real messages: "no action" when none is needed | 0 of 30 | 23 of 30 | 22 of 30 |
+| The app's 7 English demo messages, 3 runs each | 7/7 | 7/7 | **6/7** |
+| 182 test rows, local exact check | 170/182 | 168/182 | 168/182 |
+
+It fixed the miss, but became more eager to send an SOS: on "i smell gas in the shared kitchen on the 2nd
+floor" it texts 112 instead of showing the gas guide card, on every run. That fails the gate (every demo
+message correct on 3 of 3 runs), so **iteration 1 stays the shipped model**. The trade-off between missed and
+false SOS is the open problem: the next step would be more contrast rows (a smell, a warning or a plea without
+anyone in danger → guide card or no action), not more SOS rows.
+
+## Phones: measured without a GPU, estimated on phones
+
+**Measured** on the demo laptop with the GPU switched off (`llama-server` b11669, `-ngl 0 -c 2048 -np 1`,
+`--reasoning off`): peak memory of the whole server process (VmHWM) **2.06 GB**; generation **20.2 tokens/s**;
+a full SOS answer (`send_sms` + `share_location`) is 94 tokens, so **4.7 s**. The ~1,200-token system prompt
+and tools are processed once and then cached, so each new message adds only its own ~30 tokens.
+
+**Estimated, not tested on a phone.** Generating one token reads the whole 1.2 GB of weights once, so speed is
+bounded by memory bandwidth: tokens/s ≈ efficiency × bandwidth / 1.2 GB, with efficiency between 25 % (what our
+CPU run reaches) and 50 %. Time per SOS = 91–94 tokens / that rate.
+
+| Phone class | RAM | Memory bandwidth (assumed) | Tokens/s | Per SOS |
+|---|---|---|---|---|
+| iPhone 15 Pro, iPhone 16 (A17 Pro / A18, LPDDR5) | 8 GB | ~51 GB/s | ~11–21 | ~4–8 s |
+| Android flagship (Snapdragon 8 Gen 3, LPDDR5X) | 8–12 GB | ~68 GB/s | ~14–28 | ~3–7 s |
+| Mid-range Android (LPDDR4X) | 8 GB | ~34 GB/s | ~7–14 | ~7–13 s |
+
+About 2 GB of memory fits phones with 8 GB of RAM; 4 GB phones are too small. llama.cpp builds for iOS (Metal)
+and Android. A real phone run is the next step.
 
 ## Run it
 
@@ -136,22 +237,6 @@ on `LD_LIBRARY_PATH`, or llama.cpp silently falls back to the CPU (`local/serve.
 Then ask it something: `python local/ask.py "water rising, 2 of us on the roof at Lindenstr 4"`.
 The first request after start-up is slower: send one warm-up message before a demo.
 
-### Next: iteration 3, teaching the model to do nothing
-
-On 30 real disaster messages the model caught every real SOS but sent **5 false SOS**: it never takes no
-action, because none of its training rows needs no action and the system prompt says "act by calling tools
-only". Iteration 3 is prepared and waits only for a training run (the platform's launcher failed twice on
-Saturday evening):
-
-- **A new rule in the system prompt** (rule 6): if the message needs none of the actions (a question about
-  the news, a plea to an aid organisation, a question about the assistant), call no tool and reply with one
-  short sentence saying no action was taken.
-- **The teacher still does the job with the new rule:** 0.926 on the 182 test rows, against 0.891 without it.
-- **+400 generated rows aimed at it:** 190 of the 1,441 training rows now need no action, answered with one
-  line such as "I can't contact aid organisations from this offline assistant, so no action was taken."
-- **Gate before it replaces iteration 1:** judge ≥ 0.88 on the 182 rows, 0 missed SOS and clearly fewer than
-  5 false SOS on the real messages, and the demo messages correct on 3 of 3 runs.
-
 ## Audits by Gemini 4 Hydrogen
 
 `audit/gemini_audit.py` uses Gemini 4 Hydrogen as an independent auditor:
@@ -163,6 +248,10 @@ Saturday evening):
 
 ## Limits
 
+- **The shipped model (iteration 1) never declines to act.** On real messages that need no action (news
+  questions, pleas to aid organisations) it shows a guide card or, 5 times in 30, sends a false SOS. Iteration 3
+  fixes most of this (1 false SOS in 30) but misses one real SOS; iteration 4 catches it but sends an SOS for a
+  gas smell. Neither is shipped: missed versus false SOS is the open trade-off.
 - **Recipient naming is inconsistent** when a message gives both a relationship and a name ("my
   wife Sarah"): the model writes `wife Sarah`, `wife` or `Sarah`. The test labels are inconsistent
   in the same way.
