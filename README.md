@@ -1,12 +1,64 @@
-# Blackout Mode
+<p align="center">
+  <img src="docs/media/banner.jpg" alt="Berlin, January 2026: no power, no network, up to 5 days. Your roommate collapses. You don't speak German." width="100%">
+</p>
+
+<h1 align="center">Blackout Mode</h1>
+
+<h3 align="center">One message in English. An SOS, the right actions and the German words for 112. No internet.</h3>
+
+<p align="center">
+  <a href="#how-it-was-built"><img alt="distil labs · Going Offline" src="https://img.shields.io/badge/distil%20labs-Going%20Offline-1c2530?style=flat-square"></a>
+  <a href="#results"><img alt="0.904, teacher 0.891" src="https://img.shields.io/badge/Qwen3.5--2B-0.904%20(teacher%200.891)-2f9e6b?style=flat-square"></a>
+  <a href="#results"><img alt="Untrained 0.383" src="https://img.shields.io/badge/untrained-0.383-5b6172?style=flat-square"></a>
+  <a href="https://huggingface.co/miaoshuhan/blackout-mode-qwen3.5-2b-gguf"><img alt="GGUF on Hugging Face" src="https://img.shields.io/badge/GGUF%201.2%20GB-Hugging%20Face-f5a524?style=flat-square&logo=huggingface&logoColor=white"></a>
+  <a href="MODEL.md#phones-measured-without-a-gpu-estimated-on-phones"><img alt="No GPU: 2 GB, 4.7 s per SOS" src="https://img.shields.io/badge/no%20GPU-2%20GB%20%C2%B7%204.7%20s%20per%20SOS-1c2530?style=flat-square"></a>
+  <a href="#how-we-checked-it"><img alt="0 bytes to the internet" src="https://img.shields.io/badge/sent%20to%20the%20internet-0%20bytes-2f9e6b?style=flat-square"></a>
+  <a href="#partners"><img alt="Gradium listens and talks back" src="https://img.shields.io/badge/Gradium-listens%20%26%20talks%20back-1c2530?style=flat-square"></a>
+</p>
+
+<p align="center">
+  <a href="#what-it-does"><strong>What it does</strong></a> ·
+  <a href="#which-part-runs-where">Architecture</a> ·
+  <a href="#how-we-checked-it"><strong>How we checked it</strong></a> ·
+  <a href="#results">Results</a> ·
+  <a href="#partners"><strong>Partners</strong></a> ·
+  <a href="#setup">Run it</a> ·
+  <a href="MODEL.md">Model card</a> ·
+  <a href="#limits">Limits</a>
+</p>
+
+---
 
 You're an international student in a Berlin dorm. The power is out, the network is down, and your roommate has just collapsed. You don't speak German. You type one message in English, and your phone, with no internet, turns it into actions: an SOS to 112 with your location, then the German phrases to read out when the call connects.
 
-Blackout Mode is that offline emergency assistant, built for the Big Berlin Hack (distil labs "Going Offline" track). A fine-tuned 1.2 GB Qwen3.5-2B model reads one panicked message in English or German and outputs structured phone tool calls locally. The demo runs it on a laptop. Without any GPU it needs about 2 GB of memory and writes a full SOS in 4.7 s, which puts recent iPhones and Android phones within reach (measurement and phone estimates in [MODEL.md](MODEL.md#phones-measured-without-a-gpu-estimated-on-phones)).
+**Blackout Mode is that offline emergency assistant**, built in 30 hours at the Big Berlin Hack 2026 for the distil labs "Going Offline" track. A fine-tuned **1.2 GB Qwen3.5-2B** reads one panicked message in English or German and answers only with phone tool calls. It needs **no special hardware**: any phone, plus a country pack downloaded beforehand. Without a GPU it needs about **2 GB of memory** and writes a full SOS in **4.7 s** ([measurement and phone estimates](MODEL.md#phones-measured-without-a-gpu-estimated-on-phones)).
 
 ![Wi-Fi off: one message, an SOS with location, then the German 112 phrases](docs/media/demo.gif)
 
-The model decides **what to do**. A **Germany pack**, installed beforehand like an offline language pack, holds the fixed text: checked German 112 phrases with pronunciation, and BBK / German Red Cross guide cards with the official German text. The model never writes German.
+The model decides **what to do**. A **Germany pack**, installed beforehand like an offline language pack, holds the fixed text: checked German 112 phrases with pronunciation and offline audio, and BBK / German Red Cross guide cards with the official German text. **The model never writes German.**
+
+## Which part runs where
+
+| Part | Runs on | What it does | Needs a network? |
+| --- | --- | --- | --- |
+| **Blackout Mode model** | The phone (demo: a laptop) via llama.cpp | Turns one message into tool calls: SOS, location, call, SOS light, battery saver, check-in timer, guide card | **No** |
+| **Germany pack** | Shipped with the app | Checked German 112 phrases with pronunciation, 38 recordings that play offline, 9 official guide cards | **No** |
+| **Release gate** | Build time | Every new model version must pass the same checks before it ships | Build time only |
+| **🎤 Voice input** | Gradium speech-to-text | Speak instead of type; the transcript lands in the text box to check | Only when a link exists (button hides offline) |
+
+```mermaid
+flowchart LR
+  subgraph PHONE["Phone · no power grid, no mobile network, no internet"]
+    U["Message in English or German"] --> M["Fine-tuned Qwen3.5-2B · 1.2 GB<br/>llama.cpp, on the device"]
+    M -- "tool calls" --> A["Phone actions<br/>SOS + location queued · SOS light<br/>battery saver · check-in timer"]
+    M -- "topic / SOS" --> P["Germany pack<br/>German 112 phrases + offline audio<br/>BBK / Red Cross guide cards"]
+  end
+  subgraph BUILD["Build time · online"]
+    D["distil labs<br/>20 seeds → teacher → validator → LoRA"] -- "GGUF" --> M
+    G["Gradium TTS<br/>38 German recordings"] -- "audio files" --> P
+  end
+  V["🎤 Gradium speech-to-text<br/>only when a link exists"] -. "transcript" .-> U
+```
 
 ## Why
 
@@ -184,13 +236,15 @@ npm run render   # renders out/blackout-mode.mp4
 | BBK and DRK texts | Official offline guidance cards | `app/` | Yes |
 | Disaster Response Messages | Preliminary stress test on 30 real SMS (excluded from repo) | Excluded via `.gitignore` | No |
 
-## Partner technologies
+## Partners
 
-- **distil labs:** Synthetic data pipeline, LoRA fine-tuning, and model evaluation.
-- **F13:** Illustration generation via `tools/f13_assets.py`.
-- **Google Gemini:** Comparison benchmarks, label audits, frame and video review (it watched and listened to each video render and flagged sync problems), and documentation drafting.
-- **Gradium:** The Germany pack's fixed German 112 sentences are recorded with a German Gradium voice (`tools/pack_audio.py`) and ship with the app, so "Hear it in German" plays a natural voice with no internet. Sentences built from the message (street, room) use the phone's offline voice. With a connection, the 🎤 button sends a recording through the local server to Gradium speech-to-text (English and German); the key stays on the server, the button hides when offline, and the app's "Sent to the internet" counter shows every byte. Gradium also voices the demo video (`tools/voiceover.py`, voice chosen by a blind listening test of 7 catalog voices).
-- **Aikido:** security scan of this repository. The first scan found 9 grouped issues (1 high, 5 medium, 3 low). See [Security](#security).
+| Partner | Where it runs | Key contribution | Without it |
+| --- | --- | --- | --- |
+| **distil labs** | Build time, then offline on the device | Turned 20 hand-written seeds into 993 validated training rows with a GLM-5.3 teacher, fine-tuned Qwen3.5-2B with LoRA, and scored it: **0.383 → 0.904**, above its teacher (0.891) | No small model that does the job offline |
+| **Gradium** | Build time (offline audio) + the app (voice input, online only) | **Talks back:** 38 German 112 phrases recorded once and shipped with the app, so "Hear it in German" works with no network. **Listens:** 🎤 speech-to-text (English and German) when a link exists. Also the video narration | Phrases only as text, read by a student who doesn't speak German |
+| **Google DeepMind · Gemini** | Build time and review | Cloud baseline on the same 182 rows (Gemini 3.8 Flash 0.835; Gemini 4 Hydrogen and Neon on the rule check), audits of test labels and SMS facts, drafted the real-message labels, watched every video render | No independent check of our data and claims |
+| **Aikido** | Build time | Scanned the repository: 9 issues found, 5 fixed, 3 not applicable (see [Security](#security)) | Unreviewed attack surface in the demo server |
+| **F13** | Build time | Vector illustrations for the app and video (`tools/f13_assets.py`) | Placeholder art |
 
 ## Security
 
