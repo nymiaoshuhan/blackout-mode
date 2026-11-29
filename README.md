@@ -291,4 +291,4 @@ The checks we ran after the fixes (normal use works; foreign Host, foreign Origi
 
 ## License
 
-TODO
+Code: [MIT](LICENSE). Not covered by it: the model weights follow the Qwen3.5-2B base model's license; BBK guide-card texts are quoted word for word with credit under BBK's terms; German Red Cross (DRK) texts need DRK's permission before any public release; real disaster messages are not included.
