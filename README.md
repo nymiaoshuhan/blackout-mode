@@ -227,6 +227,8 @@ npm run render   # renders out/blackout-mode.mp4
 | F13 | Illustration asset generation | `tools/f13_assets.py`, `.env.example` | No |
 | Gradium | German 112 phrases recorded for the Germany pack (played offline); optional voice input (speech-to-text, online only); video voiceover | `tools/pack_audio.py`, `app/static/pack_audio/`, `app/server.py` (`/api/asr`), `tools/voiceover.py` | The recordings ship with the app and play offline. Voice input is the only feature that uses the internet; it is hidden offline and every byte it sends is counted in the app |
 | Remotion | 2-minute demo video | `video/` | No |
+| Hugging Face | Hosts the prebuilt GGUF (1.27 GB) so anyone can run the demo without a distil labs account | [miaoshuhan/blackout-mode-qwen3.5-2b-gguf](https://huggingface.co/miaoshuhan/blackout-mode-qwen3.5-2b-gguf) | Download once, then offline |
+| Aikido | Security scan of this repository | [Security](#security), `docs/security/` | No |
 | BBK and DRK texts | Official offline guidance cards | `app/` | Yes |
 | Disaster Response Messages | Preliminary stress test on 30 real SMS (excluded from repo) | Excluded via `.gitignore` | No |
 
