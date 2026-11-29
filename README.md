@@ -16,6 +16,8 @@
   <a href="#partners"><img alt="Gradium listens and talks back" src="https://img.shields.io/badge/Gradium-listens%20%26%20talks%20back-1c2530?style=flat-square"></a>
 </p>
 
+<p align="center"><a href="https://youtu.be/za26ghMEJM0"><strong>▶ Watch the 2-minute demo video</strong></a></p>
+
 <p align="center">
   <a href="#what-it-does"><strong>What it does</strong></a> ·
   <a href="#which-part-runs-where">Architecture</a> ·
