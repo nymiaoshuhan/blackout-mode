@@ -92,7 +92,7 @@ Rule-based exact first-turn tool-call check ([eval/check_local.py](eval/check_lo
 
 ### Get or rebuild the GGUF
 
-- **Prebuilt GGUF download URL:** TODO
+- **Prebuilt GGUF:** not in this repository (1.2 GB, over GitHub's file limit). Rebuild it from the distil labs model as below; `MODEL.md` documents every setting.
 - **Rebuild from distil labs.** These commands run in a checkout of the distil labs hackathon starter repo, which provides `examples/tools/merge.py`, next to a llama.cpp source checkout (`llama.cpp-src`). Neither is part of this repo.
 
 ```bash
@@ -119,7 +119,7 @@ llama-server -m <path-to-untrained-base.gguf> --jinja -ngl 99 -c 8192 --port 808
 
 ### Configure and run the demo app
 
-Copy `.env.example` to `.env` if you plan to run the optional helper tools (the demo app itself needs no API keys):
+Copy `.env.example` to `.env` if you plan to run the optional helper tools. The demo app itself needs no API keys; only the optional 🎤 voice input reads `GRADIUM_API_KEY` (without it, the button shows a message and typing works as usual):
 
 ```bash
 cp .env.example .env
