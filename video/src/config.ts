@@ -2,21 +2,23 @@
 
 export const FPS = 30;
 
-// Seconds per scene. Total must stay at or under 120 (the 2-minute limit).
+// Seconds per scene. Total must stay at or under 120 (the 2-minute limit); currently 119.
 export const SCENES = {
-  hook: 12,
+  hook: 11,
   idea: 10,
-  demo: 40,
+  demo: 22,
   compare: 18,
-  chart: 20,
-  build: 12,
-  close: 8,
+  chart: 14,
+  build: 14,
+  grounding: 8,
+  phones: 13,
+  close: 9,
 };
 
 // Put your screen recordings in public/clips/ and switch these to true.
 //   demo.mp4    : Wi-Fi off, one unseen message, the actions firing, the live session panel (40 s)
 //   compare.mp4 : "All three · same message" with the fire chip: by hand, untrained 2B, fine-tuned 2B (18 s)
-export const CLIPS = { demo: false, compare: false };
+export const CLIPS = { demo: true, compare: true };
 
 export const REPO_URL = "github.com/nymiaoshuhan/blackout-mode";
 

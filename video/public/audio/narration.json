@@ -1,0 +1,77 @@
+{
+  "hook": {
+    "scene": "hook",
+    "at": 0.3,
+    "seconds": 9.61
+  },
+  "idea": {
+    "scene": "idea",
+    "at": 0.2,
+    "seconds": 9.41
+  },
+  "demo_1": {
+    "scene": "demo",
+    "at": 0.2,
+    "seconds": 2.4
+  },
+  "demo_2": {
+    "scene": "demo",
+    "at": 3.3,
+    "seconds": 4.85
+  },
+  "demo_2b": {
+    "scene": "demo",
+    "at": 8.9,
+    "seconds": 1.62
+  },
+  "demo_3": {
+    "scene": "demo",
+    "at": 11.2,
+    "seconds": 6.34
+  },
+  "demo_4": {
+    "scene": "demo",
+    "at": 18.0,
+    "seconds": 2.18
+  },
+  "compare_1": {
+    "scene": "compare",
+    "at": 0.2,
+    "seconds": 4.16
+  },
+  "compare_2": {
+    "scene": "compare",
+    "at": 4.8,
+    "seconds": 7.25
+  },
+  "compare_3": {
+    "scene": "compare",
+    "at": 12.6,
+    "seconds": 4.85
+  },
+  "chart": {
+    "scene": "chart",
+    "at": 0.4,
+    "seconds": 12.25
+  },
+  "build": {
+    "scene": "build",
+    "at": 0.3,
+    "seconds": 12.79
+  },
+  "grounding": {
+    "scene": "grounding",
+    "at": 0.2,
+    "seconds": 6.97
+  },
+  "phones": {
+    "scene": "phones",
+    "at": 0.3,
+    "seconds": 12.29
+  },
+  "close": {
+    "scene": "close",
+    "at": 0.3,
+    "seconds": 7.69
+  }
+}
