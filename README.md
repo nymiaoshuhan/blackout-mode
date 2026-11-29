@@ -122,6 +122,8 @@ All judge scores below are evaluated on the same 182 held-out messages (230 scor
 | GLM-5.3 (teacher) | cloud API | 0.891 |
 | **Qwen3.5-2B, fine-tuned** | **1.2 GB, on laptop, offline** | **0.904** |
 
+**Why not a smaller model?** The fine-tuned Qwen3-0.6B reached 0.787 and missed one real SOS; the 2B missed none and still fits a phone (about 2 GB of RAM). Details: [MODEL.md](MODEL.md#why-the-2b-not-a-smaller-model).
+
 To check these numbers, see [eval/](eval/). It holds the 182 test rows, the exact prompt and judge settings, every model's judged answers per row, and `score_predictions.py`, which recomputes each judge score above. The two untrained scores (0.383, 0.270) come from the distil labs training reports, where the platform evaluates the base model; no per-row file exists for them.
 
 Rule-based exact first-turn tool-call check ([eval/check_local.py](eval/check_local.py)) on the same 182 held-out messages:

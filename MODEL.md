@@ -106,6 +106,17 @@ arguments (case-insensitive, order ignored), plus the count of missed and false 
 
 Median time per message: the 2B about 1 s on the laptop GPU, Gemini 4 Hydrogen 2.5 s, Gemini 4 Neon 5.9 s (both over the network).
 
+### Why the 2B, not a smaller model
+
+We trained **Qwen3-0.6B** on the same 1,013 rows with the same settings ($0.31). It reached **0.787** (untrained
+0.270), against **0.904** for the 2B. By group (teacher / 2B / 0.6B): SOS turns 0.78 / 0.87 / 0.70, other tool
+turns 0.96 / 0.92 / 0.81, text turns 0.73 / 0.85 / 0.75. **The 0.6B missed one real SOS; the 2B missed none.**
+
+The task is more than classification: in one turn the model picks several tools *and writes* an SOS text of at
+most 160 characters with the location as written, the head count and the danger. That is where the 0.6B was
+weakest. The 2B still fits a phone (about 2 GB of RAM without a GPU, see [Phones](#phones-measured-without-a-gpu-estimated-on-phones)),
+so the smaller model would save little and cost a missed emergency. Qwen3.5-0.8B was not tried.
+
 ## Real messages (`real30`)
 
 > **Labels drafted by Gemini 4 Hydrogen, then reviewed by a person** (one quick pass over all 30; no label
